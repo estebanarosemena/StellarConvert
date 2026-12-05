@@ -160,8 +160,9 @@ async function pickFolderToAdd() {
   catch (e) { toast(t("Couldn't open the dialog"), { sub: errText(e), sound: 'error' }); }
 }
 function removeFiles(ids) {
-  const run = ids.filter(id => { const f = files.get(id); return f && (f.state === 'queued' || f.state === 'running'); });
-  if (run.length) N.cancel(run).catch(() => {});
+  /* a file taken out while it converts stops (its job, not the file, is what the engine knows) */
+  const run = ids.map(id => files.get(id)).filter(f => f && (f.state === 'queued' || f.state === 'running'));
+  if (run.length) cancelFiles(run, true);
   ids.forEach(id => { const f = files.get(id); if (f && f.thumb) URL.revokeObjectURL(f.thumb); files.delete(id); });
   order = order.filter(id => files.has(id));
   sound('delete'); paintAll();
@@ -257,7 +258,7 @@ async function convert(list = null) {
     const name = g.length > 1 ? (to === 'pdf' ? t('Combined') : f.from || t('Archive')) : null;
     if (isWeb(f, to)) webs.push({ id, f, to }); else specs.push({ id, inputs: g.map(x => x.path), to, opts: optsFor(f, to), outDir: outDir(), name });
   }
-  runStats = runStats && busy() ? runStats : { total: 0, done: 0, failed: 0, before: 0, after: 0, at: Date.now() };
+  runStats = runStats && busy() ? runStats : { total: 0, done: 0, failed: 0, stopped: 0, before: 0, after: 0, at: Date.now() };
   runStats.total += groups.length;
   paintRows(); paintTo(); paintFoot();
   sound('scan_start');
@@ -286,13 +287,13 @@ async function pumpWeb() {
   }
   webBusy = false; pumpWeb();
 }
-function cancelFiles(list) {
+function cancelFiles(list, quiet) {
   const ids = [...new Set(list.map(f => f.job).filter(Boolean))];
   ids.forEach(id => { const j = jobs.get(id); if (j) j.cancel = true; });
   const engine = ids.filter(id => !webQueue.some(w => w.id === id));
   webQueue.filter(w => ids.includes(w.id)).forEach(w => { webQueue.splice(webQueue.indexOf(w), 1); onJob({ id: w.id, state: 'cancelled' }); });
   if (engine.length) N.cancel(engine).catch(() => {});
-  sound('undo');
+  if (!quiet) sound('undo');
 }
 const cancelAll = () => cancelFiles(order.map(id => files.get(id)).filter(f => f.state === 'queued' || f.state === 'running'));
 
@@ -308,16 +309,16 @@ function onJob(e) {
   }
   if (e.state === 'queued') { list.forEach(f => { f.state = 'queued'; }); return; }
   jobs.delete(e.id);
-  const r = runStats || { total: 0, done: 0, failed: 0, before: 0, after: 0, at: Date.now() };
+  const r = runStats || { total: 0, done: 0, failed: 0, stopped: 0, before: 0, after: 0, at: Date.now() };
   if (e.state === 'done') {
     const before = list.reduce((s, f) => s + (f.size || 0), 0);
     list.forEach(f => { f.state = 'done'; f.progress = 1; f.output = e.output; f.outFolder = e.folder || null; f.outBytes = e.bytes || 0; f.note = e.note || null; f.combined = list.length > 1 ? list.length : 0; });
     r.done++; r.before += before; r.after += e.bytes || 0;
-    remember({ name: baseName(e.folder || e.output || ''), output: e.output, folder: e.folder || null, from: list.map(f => f.name), fromFmt: list[0].format, to: job.to, before, after: e.bytes || 0, at: Date.now(), secs: e.secs || 0 });
+    remember({ name: baseName(e.folder || e.output || ''), output: e.output, folder: e.folder || null, from: list.map(f => f.name), fromFmt: list.length ? list[0].format : null, to: job.to, before, after: e.bytes || 0, at: Date.now(), secs: e.secs || 0 });
     if (S.afterDone === 'reveal' && list.length && !busy()) N.reveal(e.folder || e.output).catch(() => {});
   } else if (e.state === 'cancelled') {
     list.forEach(f => { f.state = 'cancelled'; f.progress = 0; });
-    r.done++;
+    r.done++; r.stopped = (r.stopped || 0) + 1;
   } else {
     list.forEach(f => { f.state = 'error'; f.progress = 0; f.error = e.error || 'error'; });
     r.done++; r.failed++;
@@ -333,7 +334,7 @@ function finishRun() {
   N.progressBar('none', 0);
   paintAll();
   if (!r || !r.total) return;
-  const ok = r.done - r.failed - order.filter(id => files.get(id).state === 'cancelled').length;
+  const ok = r.done - r.failed - (r.stopped || 0);
   if (r.failed) toast(r.failed === 1 ? t('One file could not be converted') : t('{n} files could not be converted', { n: r.failed }), { sub: t('The list says why, on each one.'), sound: 'error' });
   else if (ok > 0) {
     const saved = r.before - r.after;
