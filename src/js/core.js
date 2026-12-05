@@ -115,14 +115,14 @@ R.fileIcon = (name, dir) => {
   if (dir) return FI.folders[n] || FI.folders[n.replace(/\s+\d+$/, '')] || 'folder';
   if (FI.names[n]) return FI.names[n];
   /* where the theme draws another kind (.ogg as a video: here it is sound) */
-  const own = { ogg: 'audio', oga: 'audio', opus: 'audio', heic: 'image', heif: 'image', hif: 'image' }[n.slice(n.lastIndexOf('.') + 1)];
+  const own = { ogg: 'audio', oga: 'audio', opus: 'audio', heic: 'image', heif: 'image', hif: 'image', ts: 'video', mts: 'video', m2ts: 'video' }[n.slice(n.lastIndexOf('.') + 1)];
   if (own && n.includes('.')) return own;
   const parts = n.split('.');
   for (let i = 1; i < parts.length; i++) { const e = parts.slice(i).join('.'); if (FI.ext[e]) return FI.ext[e]; }
   return (parts.length > 1 && FILE_MORE[parts[parts.length - 1]]) || 'file';
 };
 /* formats the icon theme has no icon for */
-const FILE_MORE = { tga: 'image', qoi: 'image', pnm: 'image', ppm: 'image', pgm: 'image', pbm: 'image', hdr: 'image', sbv: 'subtitles', lrc: 'subtitles', ass: 'subtitles', ssa: 'subtitles' };
+const FILE_MORE = { tga: 'image', qoi: 'image', pnm: 'image', ppm: 'image', pgm: 'image', pbm: 'image', hdr: 'image', pam: 'image', apng: 'image', jpe: 'image', dib: 'image', wave: 'audio', aifc: 'audio', eac3: 'audio', asf: 'video', '3gp': 'video', '3g2': 'video', text: 'document', tab: 'table', xlsb: 'table', sbv: 'subtitles', lrc: 'subtitles', ass: 'subtitles', ssa: 'subtitles' };
 R.fic = (id, cls = '') => `<img class="fic ${cls}" src="icons/svg/${id}.svg" alt="" draggable="false" decoding="async">`;
 R.ic = (name, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${R.ICONS[name] || R.ICONS.file}</svg>`;
 /* StellarConvert's mark (src/img/logo.svg at 24 units): the ice ring around a coral planet with two arrows on it, in

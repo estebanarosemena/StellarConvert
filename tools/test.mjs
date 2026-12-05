@@ -117,6 +117,8 @@ await test('file icons: by the longest extension, folders as folders, and every 
   for (const f of CAT) for (const e of f.ext) {
     const id = R.fileIcon(`x.${e}`);
     ok(existsSync(join(root, 'src/icons/svg', `${id}.svg`)), `.${e} gets the icon ${id}, which is not in src/icons/svg`);
+    ok(id !== 'file', `.${e} (${f.name}) has only the generic icon`);
+    if (['image', 'audio', 'video'].includes(f.kind) && !(f.kind === 'image' && ['svg', 'ico'].includes(id))) ok(id === f.kind, `.${e} is ${f.kind} but gets the icon ${id}`);
   }
 });
 
