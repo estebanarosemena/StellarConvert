@@ -27,7 +27,7 @@ const KIND_BLURB = {
 };
 const fmtName = id => (CAT.get(id) || {}).name || String(id).toUpperCase();
 /* the label a target gets on its chip: its usual extension in capitals (JPG, MP3, TAR.GZ) */
-const chipName = id => id === 'tgz' ? 'TAR.GZ' : id === 'jpg' ? 'JPG' : String(id).toUpperCase();
+const chipName = id => !id ? '?' : id === 'tgz' ? 'TAR.GZ' : id === 'jpg' ? 'JPG' : String(id).toUpperCase();
 const kindOfTarget = id => { const f = CAT.get(id); if (f) return f.kind; return { aiff: 'audio', txt: 'document' }[id] || 'image'; };
 const PACK = ['zip', '7z', 'tar', 'tgz'];
 
@@ -325,9 +325,17 @@ function onJob(e) {
     if (e.error === 'no_ffmpeg') ffNeeded();
   }
   runStats = r;
-  paintRow(list);
-  if (!busy()) finishRun();
-  else { paintFoot(); paintTo(); }
+  /* many small files end many times a second: their rows, the foot and the panel are drawn once a frame */
+  list.forEach(f => jobDirty.add(f));
+  if (!busy()) { if (jobPaintT) cancelAnimationFrame(jobPaintT); jobPaintT = 0; jobDirty.clear(); finishRun(); } // finishRun draws everything
+  else if (!jobPaintT) jobPaintT = requestAnimationFrame(flushJobs);
+}
+const jobDirty = new Set(); let jobPaintT = 0;
+function flushJobs() {
+  if (jobPaintT) { cancelAnimationFrame(jobPaintT); jobPaintT = 0; }
+  const list = [...jobDirty].filter(f => files.has(f.id)); jobDirty.clear();
+  if (list.length) paintRow(list);
+  if (busy()) { paintFoot(); paintTo(); }
 }
 function finishRun() {
   const r = runStats; runStats = null;
@@ -345,11 +353,16 @@ function finishRun() {
 if (N.onJob) N.onJob(onJob);
 
 /* ---------- history ---------- */
-const hist = () => R.load('sc.history', []);
+let histMem = null, histT = 0;
+const hist = () => histMem || (histMem = R.load('sc.history', []));
+/* written at most every half second while a run adds to it (and at once when the window closes) */
+const saveHist = (now) => { clearTimeout(histT); histT = 0; if (now) R.save('sc.history', hist()); else histT = setTimeout(() => saveHist(true), 500); };
+addEventListener('pagehide', () => { if (histT) saveHist(true); });
+let histPaintT = 0;
 function remember(h) {
   if (!S.keepHistory) return;
-  const list = hist(); list.unshift(h); R.save('sc.history', list.slice(0, 500));
-  if (view === 'history') paintHistory();
+  const list = hist(); list.unshift(h); if (list.length > 500) list.length = 500; saveHist();
+  if (view === 'history' && !histPaintT) histPaintT = setTimeout(() => { histPaintT = 0; paintHistory(); }, 250);
 }
 
 /* ================= painting the Convert view ================= */
@@ -432,7 +445,23 @@ function paintRows() {
   const at = order[anchor.i]; if (at) { rows.setAttribute('aria-activedescendant', `row-${at}`); const el = $(`#row-${at}`, rows); if (el) el.classList.add('kb'); } else rows.removeAttribute('aria-activedescendant');
   paintHead();
 }
+/* only the selection changed: the rows stay, their marks follow (a thousand rows drawn again took most of a second) */
+function paintSel() {
+  for (const el of rows.children) {
+    const f = files.get(el.dataset.id); if (!f) continue;
+    const on = !!f.sel;
+    if (el.classList.contains('sel') !== on) {
+      el.classList.toggle('sel', on); el.setAttribute('aria-selected', on);
+      const c = el.firstElementChild; c.classList.toggle('on', on); c.setAttribute('aria-checked', on);
+    }
+  }
+  const kb = $('.fl-row.kb', rows); if (kb) kb.classList.remove('kb');
+  const at = order[anchor.i]; if (at) { rows.setAttribute('aria-activedescendant', `row-${at}`); const el = $(`#row-${at}`, rows); if (el) el.classList.add('kb'); } else rows.removeAttribute('aria-activedescendant');
+  paintHead();
+}
 function paintRow(list) {
+  /* many at once (a run of small files): the list in one go is far quicker than row by row, and nobody follows forty animations */
+  if (list.length > 40) { paintRows(); paintSide(); return; }
   for (const f of list) {
     const el = $(`.fl-row[data-id="${f.id}"]`, rows); if (!el) continue;
     const tmp = document.createElement('div'); tmp.innerHTML = rowHTML(f, +el.dataset.i); const nu = tmp.firstElementChild;
@@ -465,10 +494,9 @@ function paintFoot() {
   if (!live.length && !runStats) { foot.innerHTML = ''; foot.hidden = true; return; }
   foot.hidden = false;
   const r = runStats || { total: 0, done: 0 };
-  const p = r.total ? Math.min(1, (r.done + live.filter(f => f.state === 'running').reduce((a, f) => a + f.progress, 0) / Math.max(1, new Set(live.map(f => f.job)).size) * (new Set(live.map(f => f.job)).size ? 1 : 0) * 0 + live.reduce((a, f) => a + (f.state === 'running' ? f.progress : 0), 0) / Math.max(1, live.length) * (live.length ? 0 : 0)) / r.total) : 0;
   /* the run's progress: finished jobs, plus the share of the ones running */
   const jobsLive = new Map(); live.forEach(f => { if (!jobsLive.has(f.job)) jobsLive.set(f.job, f.state === 'running' ? f.progress : 0); });
-  const prog = r.total ? Math.min(1, (r.done + [...jobsLive.values()].reduce((a, v) => a + v, 0)) / r.total) : p;
+  const prog = r.total ? Math.min(1, (r.done + [...jobsLive.values()].reduce((a, v) => a + v, 0)) / r.total) : 0;
   foot.innerHTML = `<span class="cf-t"><b>${t('Converting {a} of {b}', { a: Math.min(r.total, r.done + 1), b: r.total })}</b><small>${pct(prog)}</small></span><span class="bar acc"><span style="--v:${prog}"></span></span><button class="btn ghost sm" data-act="stopAll">${ic('stop')}${t('Stop all')}</button>`;
   N.progressBar('normal', prog * 100);
 }
@@ -583,14 +611,14 @@ rows.addEventListener('click', e => {
     if (k === 'stop') { cancelFiles([f]); return; }
     if (k === 'open') { N.open(f.output).catch(err => toast(t("Couldn't open it"), { sub: errText(err), sound: 'error' })); return; }
     if (k === 'reveal') { N.reveal(f.outFolder || f.output).catch(err => toast(t("Couldn't show it"), { sub: errText(err), sound: 'error' })); return; }
-    if (k === 'sel') { rows.focus({ preventScroll: true }); toggleSel(f); anchor.i = +row.dataset.i; paintRows(); paintTo(); return; }
+    if (k === 'sel') { rows.focus({ preventScroll: true }); toggleSel(f); anchor.i = +row.dataset.i; paintSel(); paintTo(); return; }
   }
   /* a click picks one row; Ctrl adds or removes it; Shift takes the range from the last one clicked */
   const i = +row.dataset.i;
   if (e.shiftKey && anchor.i >= 0) { const [a1, b1] = [Math.min(anchor.i, i), Math.max(anchor.i, i)]; order.forEach((id, j) => { files.get(id).sel = j >= a1 && j <= b1; }); }
   else if (e.ctrlKey || e.metaKey) { toggleSel(f); anchor.i = i; }
   else { const only = f.sel && sel().length === 1; order.forEach(id => { files.get(id).sel = false; }); f.sel = !only; anchor.i = i; }
-  paintRows(); paintTo();
+  paintSel(); paintTo();
 });
 rows.addEventListener('dblclick', e => { const row = e.target.closest('.fl-row'); const f = row && files.get(row.dataset.id); if (f && f.state === 'done') N.open(f.output).catch(() => {}); });
 rows.addEventListener('contextmenu', e => {
@@ -607,7 +635,7 @@ rows.addEventListener('contextmenu', e => {
     ['trash', list.length > 1 ? t('Remove {n} from the list', { n: list.length }) : t('Remove from the list'), () => removeFiles(list.map(x => x.id)), t('The files themselves stay')],
   ].filter(Boolean));
 });
-$('#clAll').addEventListener('click', () => { const all = sel().length !== order.length; order.forEach(id => { files.get(id).sel = all; }); paintRows(); paintTo(); });
+$('#clAll').addEventListener('click', () => { const all = sel().length !== order.length; order.forEach(id => { files.get(id).sel = all; }); paintSel(); paintTo(); });
 function targetMenu(btn, list) {
   const targets = commonTargets(list), r = btn.getBoundingClientRect();
   const cur = list.length === 1 || new Set(list.map(f => f.target)).size === 1 ? list[0].target : null;
@@ -625,7 +653,7 @@ rows.addEventListener('keydown', e => {
     files.get(order[i]).sel = true; anchor.i = i; sound('focus_move'); paintRows(); paintTo();
     const el = $(`.fl-row[data-i="${i}"]`, rows); if (el) el.scrollIntoView({ block: 'nearest' });
   } else if (e.key === 'Delete') { e.preventDefault(); const s = sel(); if (s.length) removeFiles(s); }
-  else if (e.key === ' ') { e.preventDefault(); const f = files.get(order[cur]); if (f) { toggleSel(f); paintRows(); paintTo(); } }
+  else if (e.key === ' ') { e.preventDefault(); const f = files.get(order[cur]); if (f) { toggleSel(f); paintSel(); paintTo(); } }
 });
 
 /* the right panel's controls */
@@ -987,6 +1015,7 @@ $('#gearBtn').addEventListener('click', () => R.openSettings());
 R.onSetting = k => {
   if (k === 'sounds' || k === 'import' || k === 'reset') paintSound();
   if (k === 'workers' || k === 'import' || k === 'reset') applyWorkers();
+  if (k === 'history') { clearTimeout(histT); histT = 0; histMem = null; }
   if (k === 'history') { if (view === 'history') paintHistory(); paintSide(); }
   if (k === 'reset') { sideW(SIDE_MAX); if (sideHidden) setSideHidden(false, true); }
   if (['outWhere', 'outFolder', 'quality', 'videoPreset', 'audioBitrate', 'import', 'reset'].includes(k)) { paintSide(); if (order.length) paintTo(); }
@@ -1023,7 +1052,7 @@ document.addEventListener('click', e => {
   else if (a === 'outSide') { if (S.outWhere === 'folder') pickOutFolder(); else R.openSettings('convert'); }
   else if (a === 'ffGet') { if (ff.can_download) ffDl(); else R.openSettings('convert'); }
   else if (a === 'goConvert') go('convert');
-  else if (a === 'clearHist') { const keep = hist(); R.save('sc.history', []); paintHistory(); paintSide(); toast(t('History cleared'), { sound: 'delete', action: t('Undo'), onAction: () => { R.save('sc.history', keep); paintHistory(); paintSide(); sound('undo'); } }); }
+  else if (a === 'clearHist') { const keep = hist(); histMem = []; saveHist(true); paintHistory(); paintSide(); toast(t('History cleared'), { sound: 'delete', action: t('Undo'), onAction: () => { histMem = keep; saveHist(true); paintHistory(); paintSide(); sound('undo'); } }); }
 });
 const typing = e => e.target.closest('input,textarea,[contenteditable]');
 const otherModal = () => [...document.querySelectorAll('[aria-modal="true"]')].some(d => { const o = d.closest('.overlay'); return o ? o.classList.contains('on') && o.id !== 'palO' && o.id !== 'setO' : true; });

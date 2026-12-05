@@ -91,5 +91,11 @@ R.i18n = {
   remember(p) { try { localStorage.setItem('sc.lang', p || 'auto'); } catch {} },
 };
 /* numbers in the language's own way (1.234,5 in Spanish) */
-R.num = (n, d = 0) => (+n || 0).toLocaleString(locale, { minimumFractionDigits: d, maximumFractionDigits: d });
+/* (one formatter per number of decimals: making one each time cost more than the list it was for) */
+const numFmt = new Map();
+R.num = (n, d = 0) => {
+  const k = `${locale}|${d}`;
+  let f = numFmt.get(k); if (!f) numFmt.set(k, f = new Intl.NumberFormat(locale, { minimumFractionDigits: d, maximumFractionDigits: d }));
+  return f.format(+n || 0);
+};
 })();
