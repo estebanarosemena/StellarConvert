@@ -209,8 +209,8 @@ p.ct-n{margin-top:-6px}
 .ct-go{flex:none;display:flex;gap:8px;padding:14px 18px;border-top:1px solid var(--line)}
 .ct-go .btn.pri{flex:1;min-width:0}
 .ct-go .btn.pri .kbd{margin-left:auto;border-color:color-mix(in oklab,var(--on-accent) 25%,transparent);color:color-mix(in oklab,var(--on-accent) 75%,transparent)}
-.ct-go .btn.sec{flex:none}
-.ct-go .btn.sec+.btn.pri .kbd{display:none}
+.ct-go .ct-stop{flex:none;width:40px;padding:0}
+.ct-go .ct-stop+.btn.pri .kbd{display:none}
 .ct-go .btn[aria-disabled=true]{opacity:.5;filter:saturate(.4);cursor:default}
 .ct-go .btn[aria-disabled=true]:active{transform:none}
 
@@ -311,7 +311,6 @@ html[data-int=min] .drop-o.on .ring-ic{animation:none}
   .cv-kinds{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:1180px){
-  :root{--sidew:250px}
   .hero h1,.pg-h h1{font-size:25px}
   .cv-empty,.fm-page,.hs-page{padding:22px 22px 22px}
   .cv-work{grid-template-columns:minmax(0,1fr) 300px}

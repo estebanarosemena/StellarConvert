@@ -244,5 +244,6 @@
  "One subtitle ended before the start and was left out": "1 個の字幕が開始より前に終わっていたため、省きました",
  "{n} subtitles ended before the start and were left out": "{n} 個の字幕が開始より前に終わっていたため、省きました",
  "{n} entries with unsafe paths were skipped": "パスが安全でない {n} 個の項目をスキップしました",
- "{n} links were not copied": "{n} 個のリンクはコピーしませんでした"
+ "{n} links were not copied": "{n} 個のリンクはコピーしませんでした",
+ "Already converted": "変換済み"
 }

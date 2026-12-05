@@ -1,0 +1,9 @@
+{
+ "just now": "ahora",
+ "{n} min ago": "hace {n} min",
+ "{n} h ago": "hace {n} h",
+ "yesterday": "ayer",
+ "{n} days ago": "hace {n} días",
+ "In the app this shows the file in its folder.": "En la app, esto muestra el archivo en su carpeta.",
+ "In the app this opens the file.": "En la app, esto abre el archivo."
+}

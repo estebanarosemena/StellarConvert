@@ -244,5 +244,6 @@
  "One subtitle ended before the start and was left out": "有 1 条字幕在开头之前就已结束，已被省略",
  "{n} subtitles ended before the start and were left out": "有 {n} 条字幕在开头之前就已结束，已被省略",
  "{n} entries with unsafe paths were skipped": "跳过了 {n} 个路径不安全的条目",
- "{n} links were not copied": "{n} 个链接未被复制"
+ "{n} links were not copied": "{n} 个链接未被复制",
+ "Already converted": "已转换"
 }

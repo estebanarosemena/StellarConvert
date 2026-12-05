@@ -56,7 +56,7 @@ function placeInd(box, instant) {
   if (instant) { void ind.offsetWidth; ind.style.transition = ''; }
 }
 const layoutInds = instant => $$('.view.is-on .seg, #side .seg').forEach(b => placeInd(b, instant));
-addEventListener('resize', () => layoutInds(true));
+addEventListener('resize', () => { layoutInds(true); sideW(R.load('sc.sidew', SIDE_MAX)); });
 const segHTML = (key, opts, v) => `<div class="seg" data-opt="${key}"><i class="ind"></i>${opts.map(([val, n]) => `<button data-v="${esc(val)}" class="${String(v) === String(val) ? 'on' : ''}" aria-pressed="${String(v) === String(val)}">${n}</button>`).join('')}</div>`;
 
 const ERRS = {
@@ -487,7 +487,7 @@ function paintTo() {
         ${S.outWhere === 'folder' ? `<button class="ct-folder" data-act="outFolder">${ic('folder')}<span>${S.outFolder ? esc(folderName(S.outFolder)) : t('Choose a folder')}</span>${S.outFolder ? `<small>${esc(S.outFolder)}</small>` : ''}</button>` : ''}</div>
       ${needFf ? `<div class="ct-warn">${ic('alert')}<span><b>${t('Sound and video need FFmpeg')}</b><small>${ff.can_download ? t('A free program that StellarConvert can download for you (about 90 MB, once).') : t('Install it with your system’s package manager, then look for it again.')}</small></span><button class="btn sec sm" data-act="ffGet">${ff.can_download ? t('Download') : t('How')}</button></div>` : ''}
     </div>
-    <div class="ct-go">${running ? `<button class="btn sec lg" data-act="stopAll">${ic('stop')}${t('Stop')}</button>` : ''}<button class="btn pri lg" data-act="convert"${ready.length ? '' : ' aria-disabled="true"'}>${ic('convert')}${!ready.length ? t('Nothing to convert') : outs === 1 ? (one ? t('Convert to {f}', { f: chipName(one) }) : t('Convert')) : t('Convert {n} files', { n: R.num(outs) })}<span class="kbd">Ctrl Enter</span></button></div>`;
+    <div class="ct-go">${running ? `<button class="btn sec lg ct-stop" data-act="stopAll" title="${esc(t('Stop all'))}" aria-label="${esc(t('Stop all'))}">${ic('stop')}</button>` : ''}<button class="btn pri lg" data-act="convert"${ready.length ? '' : ' aria-disabled="true"'}>${ic('convert')}${!ready.length ? (list.every(f => f.state === 'done') ? t('Already converted') : t('Nothing to convert')) : outs === 1 ? (one ? t('Convert to {f}', { f: chipName(one) }) : t('Convert')) : t('Convert {n} files', { n: R.num(outs) })}<span class="kbd">Ctrl Enter</span></button></div>`;
   requestAnimationFrame(() => $$('.seg', box).forEach(b => placeInd(b, true)));
 }
 function optionsHTML(list, one, kinds) {
@@ -764,7 +764,9 @@ $('#brand').addEventListener('click', () => go('convert'));
 
 /* ---------- the left panel: its width, Ctrl B ---------- */
 const SIDE_MAX = 300, SIDE_MIN = 220;
-const sideW = w => { w = Math.round(Math.max(SIDE_MIN, Math.min(SIDE_MAX, +w || SIDE_MAX))); document.documentElement.style.setProperty('--sidew', `${w}px`); return w; };
+/* a narrow window gives the list the room: the panel is at most 250 px there (its saved width comes back when it widens) */
+const sideMax = () => (innerWidth < 1180 ? 250 : SIDE_MAX);
+const sideW = w => { w = Math.round(Math.max(SIDE_MIN, Math.min(sideMax(), +w || SIDE_MAX))); document.documentElement.style.setProperty('--sidew', `${w}px`); return w; };
 sideW(R.load('sc.sidew', SIDE_MAX));
 let sideHidden = !!R.load('sc.sideOff', false);
 const afterSide = () => { R.placeToasts(); layoutInds(true); };

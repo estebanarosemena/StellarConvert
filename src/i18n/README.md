@@ -1,26 +1,23 @@
 # Translations
 
-StellarVisor is written in English and translated into Spanish (`es`), Portuguese – Brazil (`pt`), Italian (`it`),
+StellarConvert is written in English and translated into Spanish (`es`), Portuguese – Brazil (`pt`), Italian (`it`),
 French (`fr`), Simplified Chinese (`zh`), Japanese (`ja`) and Russian (`ru`): the same languages as StellarHub, with
 the same rules.
 
 ## How it works
 
 - Each language has one JSON file per area: `src/i18n/<lang>/<area>.json`, a flat object
-  `{ "English text": "translation" }`. Areas: `common` (core, the readers' libraries, the window), `shell` (the top
-  bar, the left panel, the palette, menus, toasts), `home`, `store`, `reader`, `viewers` (the catalog of viewers in
-  `js/data.js`), `settings`, `guide` (the welcome guide), `privacy` (the photo privacy panel, `js/privacy.js`),
-  `diagrams` (Mermaid diagrams, `js/diagram.js`), `media` (music and films: the Music and Videos viewers, their
-  players `js/audio.js` and `js/video.js`), `devtools` (developer and system files: diffs, certificates, programs,
-  event logs, web archives, OpenAPI and profiles, `js/devtools.js` and the viewers it lists, their catalog entries
-  too) and `making` (photos, 3D printing and charts: `js/photo.js`, `js/gcode.js`, `js/chart.js`). The list is `AREAS` in `js/i18n.js`. The same key may appear in
+  `{ "English text": "translation" }`. Areas: `common` (core, the bridge to the app, the window), `shell` (the page
+  itself: the top bar, the left panel, the palette, drag and drop), `convert` (the interface, `js/app.js`: the list, the
+  right panel, Formats, History, menus, toasts, the engine's notes), `formats` (the catalog's format names that are
+  words, like "Text" or "Matroska audio") and `settings` (`js/settings.js` and the updates, `js/update.js`). The list is `AREAS` in `js/i18n.js`. The same key may appear in
   several areas; all files of a language are merged, so keep a repeated key's translation identical.
 - **Interface (JavaScript):** `R.t('Open a file')`, `R.t('{n} of {total}', { n, total })`. `js/i18n.js` loads the
   dictionaries before any other script, so `R.t` also works in top-level constants.
 - **Static HTML:** `<b data-t>Settings</b>` translates its text; `data-t-attr="title aria-label placeholder"`
   translates those attributes (their English value is the key).
 - Unknown text comes back in English, so a missing entry never breaks anything.
-- The language is the `sr.lang` setting: `auto` (Windows display language) or a code, chosen in Settings > Language.
+- The language is the `sc.lang` setting: `auto` (the system's language) or a code, chosen in Settings > Language.
   Changing it reloads the window.
 
 ## Rules for wrapping
@@ -32,7 +29,7 @@ the same rules.
 - Plurals: choose between two keys in the code (`n === 1 ? R.t('{n} file', { n }) : R.t('{n} files', { n })`).
 - Keep HTML out of keys when possible (`<b>${R.t('Name')}</b>`). If a sentence has inline markup in the middle, the key
   may contain simple tags (`<b>`, `<i>`, `<br>`), and the translation must keep exactly the same tags.
-- Do not translate: StellarVisor, StellarHub, Stellar, Windows, Linux and other product names (Markdown, Word, PDF,
+- Do not translate: StellarConvert, StellarVisor, StellarHub, Stellar, FFmpeg, Windows, Linux and other product names (Markdown, Word, PDF,
   EPUB, SQLite, JSON, YAML, TOML, XML, CSV, ZIP, STL, OBJ, WebView2), file names and extensions, paths, units (KB, MB,
   GB, %, px), keyboard keys (Ctrl, Alt, Esc, Enter…), technical identifiers and values the code compares.
 - Never translate a string the code later compares: compare a data attribute or state instead.
@@ -82,3 +79,9 @@ Words StellarHub uses in another sense (its dictionaries are the starting point 
 folder here (not upload), "Desktop" the folder (not a desktop computer), "Free" the price (not free space), "To" an
 e-mail's recipient, "Read" the reading mode, "Link" a link in a document (not a network link), "Fixed" a fixed-width
 font. `tools/check.mjs` fails when a language misses a key or changes its {placeholders} or tags.
+
+## Checking
+
+`node tools/i18n.mjs --missing` lists, per language, the sentences that have no translation yet; `node tools/i18n.mjs
+--sync` puts every sentence in its area's file and drops those the interface no longer uses. `node tools/check.mjs`
+fails while any is missing or changes its placeholders.
