@@ -417,7 +417,7 @@ fn download(app: &AppHandle, ff: &Ffmpeg) -> Result<(), String> {
         let zf = fs::File::open(&part).map_err(|e| format!("read: {e}"))?;
         let mut zip = zip::ZipArchive::new(zf).map_err(|e| format!("read: {e}"))?;
         let idx = (0..zip.len())
-            .find(|&i| zip.by_index(i).map(|e| e.name().replace('\\', "/").ends_with("/bin/ffmpeg.exe")).unwrap_or(false))
+            .find(|&i| zip.by_index(i).ok().and_then(|e| e.name().ok().map(|n| n.replace('\\', "/").ends_with("/bin/ffmpeg.exe"))).unwrap_or(false))
             .ok_or("read: no ffmpeg.exe in the download")?;
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).map_err(|e| format!("write: {e}"))?;
@@ -429,7 +429,7 @@ fn download(app: &AppHandle, ff: &Ffmpeg) -> Result<(), String> {
         }
         fs::rename(&tmp, dir.join(EXE)).map_err(|e| format!("write: {e}"))?;
         // its license, beside it (FFmpeg's GPL build)
-        if let Some(i) = (0..zip.len()).find(|&i| zip.by_index(i).map(|e| e.name().ends_with("/LICENSE.txt")).unwrap_or(false)) {
+        if let Some(i) = (0..zip.len()).find(|&i| zip.by_index(i).ok().and_then(|e| e.name().ok().map(|n| n.ends_with("/LICENSE.txt"))).unwrap_or(false)) {
             if let Ok(mut e) = zip.by_index(i) {
                 if let Ok(mut out) = fs::File::create(dir.join("LICENSE.txt")) {
                     let _ = std::io::copy(&mut e, &mut out);
