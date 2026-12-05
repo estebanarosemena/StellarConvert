@@ -205,7 +205,7 @@
  "Keep a history": "履歴を残す",
  "The History page lists what you converted, so you can find it again. Only on this computer.": "「履歴」ページに変換したファイルが一覧表示され、あとで見つけられます。この PC にのみ保存されます。",
  "The window opens the size and in the place you left it.": "ウィンドウは、前回閉じたときのサイズと位置で開きます。",
- "Right click on files in Explorer and choose Convert with StellarConvert to bring them here. The installer adds it; the portable program does not.": "エクスプローラーでファイルを右クリックし、「Convert with StellarConvert」を選ぶとここに追加されます。インストーラー版では追加されますが、ポータブル版では追加されません。",
+ "Right click on files in Explorer and choose Convert with StellarConvert to bring them here. The installer adds it; the portable program does not.": "エクスプローラーでファイルを右クリックし、「StellarConvert で変換」を選ぶとここに追加されます。インストーラー版では追加されますが、ポータブル版では追加されません。",
  "Files dropped on the window, or opened with StellarConvert, join the list.": "ウィンドウにドロップしたファイルや、StellarConvert で開いたファイルがリストに追加されます。",
  "StellarConvert has no account and sends nothing: your files are converted on this computer. This is everything it keeps.": "StellarConvert にはアカウントがなく、何も送信しません。ファイルはこの PC 上で変換されます。保存されるのは以下のものだけです。",
  "The list of what you converted (names, folders and formats). The files themselves stay where they are.": "変換したファイルの一覧 (名前、フォルダー、形式) です。ファイル自体は元の場所に残ります。",

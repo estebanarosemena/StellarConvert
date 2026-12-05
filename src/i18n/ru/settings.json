@@ -205,7 +205,7 @@
  "Keep a history": "Вести историю",
  "The History page lists what you converted, so you can find it again. Only on this computer.": "На странице «История» перечислено всё, что вы сконвертировали, чтобы это можно было найти снова. Только на этом компьютере.",
  "The window opens the size and in the place you left it.": "Окно открывается того же размера и там же, где вы его оставили.",
- "Right click on files in Explorer and choose Convert with StellarConvert to bring them here. The installer adds it; the portable program does not.": "Щёлкните файлы правой кнопкой мыши в Проводнике и выберите «Конвертировать в StellarConvert», чтобы добавить их сюда. Этот пункт добавляет установщик, а переносная версия — нет.",
+ "Right click on files in Explorer and choose Convert with StellarConvert to bring them here. The installer adds it; the portable program does not.": "Щёлкните файлы правой кнопкой мыши в Проводнике и выберите «Конвертировать с помощью StellarConvert», чтобы добавить их сюда. Этот пункт добавляет установщик, а переносная версия — нет.",
  "Files dropped on the window, or opened with StellarConvert, join the list.": "Файлы, перетащенные в окно или открытые с помощью StellarConvert, добавляются в список.",
  "StellarConvert has no account and sends nothing: your files are converted on this computer. This is everything it keeps.": "У StellarConvert нет учётной записи, и он ничего не отправляет: ваши файлы конвертируются на этом компьютере. Вот всё, что он хранит.",
  "The list of what you converted (names, folders and formats). The files themselves stay where they are.": "Список того, что вы сконвертировали (имена, папки и форматы). Сами файлы остаются на месте.",

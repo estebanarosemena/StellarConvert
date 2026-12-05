@@ -205,7 +205,7 @@
  "Keep a history": "保留历史记录",
  "The History page lists what you converted, so you can find it again. Only on this computer.": "“历史记录”页面会列出你转换过的文件，方便再次找到。仅保存在这台电脑上。",
  "The window opens the size and in the place you left it.": "窗口会以上次关闭时的大小和位置打开。",
- "Right click on files in Explorer and choose Convert with StellarConvert to bring them here. The installer adds it; the portable program does not.": "在资源管理器中右键点击文件，选择“Convert with StellarConvert”，即可把它们加到这里。安装版会添加此菜单项；便携版不会。",
+ "Right click on files in Explorer and choose Convert with StellarConvert to bring them here. The installer adds it; the portable program does not.": "在资源管理器中右键点击文件，选择“使用 StellarConvert 转换”，即可把它们加到这里。安装版会添加此菜单项；便携版不会。",
  "Files dropped on the window, or opened with StellarConvert, join the list.": "拖放到窗口上或用 StellarConvert 打开的文件会加入列表。",
  "StellarConvert has no account and sends nothing: your files are converted on this computer. This is everything it keeps.": "StellarConvert 没有账户，也不会发送任何内容：你的文件都在这台电脑上转换。以下就是它保存的全部内容。",
  "The list of what you converted (names, folders and formats). The files themselves stay where they are.": "你转换过的文件列表（名称、文件夹和格式）。文件本身留在原处。",

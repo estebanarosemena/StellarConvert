@@ -1,0 +1,185 @@
+# Builds StellarConvert from this repository on GitHub's runners: the interface checks (tools/check.mjs), the unit
+# tests (tools/test.mjs) and the conversion engine's tests (cargo test in src-tauri/engine, FFmpeg's included), then
+# the Tauri app; on Windows its installer is StellarHub's kind (Inno Setup, packaging/StellarConvert.iss, with its
+# artwork drawn by tools/make_installer_assets.py) plus the portable program; on Linux .deb and .AppImage; on macOS a
+# universal .dmg (Apple silicon and Intel, not signed: Finder asks the first time, Open from the right-click menu).
+# Every push to main and every pull request is built; for a version tag (v1.2.3) the installers are published as that
+# version's release, so releases come from source on GitHub, never from a personal computer (as StellarHub's do).
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Interface checks
+        run: node tools/check.mjs
+      - name: Unit tests (the catalog, the interface's helpers)
+        run: node tools/test.mjs
+
+      # the engine's tests: pictures, documents, data, archives, subtitles, and FFmpeg's arguments. The ones that run
+      # FFmpeg itself skip when it is missing (media.rs), so it is installed here to run them too. They also fail when
+      # src/js/catalog.js is not the copy of catalog.rs (run cargo test once locally to write it again)
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri/engine -> target
+      - name: FFmpeg, for the engine's media tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          ffmpeg -hide_banner -version | head -n 1
+      - name: Engine tests
+        run: cargo test --locked --manifest-path src-tauri/engine/Cargo.toml
+
+      # a release is only made from a tag that names the version the app says it is, and that has its notes
+      - name: The tag matches the version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          v=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          if [ "v$v" != "${GITHUB_REF_NAME}" ]; then echo "Tag ${GITHUB_REF_NAME} but the app is version $v"; exit 1; fi
+          if [ ! -s docs/release-notes.md ]; then echo "A release needs its notes: docs/release-notes.md"; exit 1; fi
+
+  build:
+    needs: check
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2022
+          - os: ubuntu-22.04
+          # both Macs in one app (Tauri's universal-apple-darwin target): both Rust targets are installed below
+          - os: macos-14
+            target: universal-apple-darwin
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target == 'universal-apple-darwin' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - name: Linux libraries (WebKitGTK)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libasound2-dev libssl-dev pkg-config
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build the app (and, on Linux and macOS, its packages)
+        # the CLI's exact version (as Cargo.lock does for the crates): a release never changes by itself. On Windows the
+        # program only: its installer is made below with Inno Setup. On macOS the .app and its .dmg, not signed
+        shell: bash
+        run: |
+          cli="npx --yes @tauri-apps/cli@2.13.0"
+          case "$RUNNER_OS" in
+            Windows) $cli build --no-bundle ;;
+            macOS) $cli build --target universal-apple-darwin --bundles app,dmg ;;
+            *) $cli build --bundles deb,appimage ;;
+          esac
+
+      - uses: actions/setup-python@v5
+        if: runner.os == 'Windows'
+        with:
+          python-version: '3.12'
+
+      - name: The Windows installer (Inno Setup, as StellarHub's)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          python -m pip install --quiet pillow
+          choco upgrade innosetup -y --no-progress | Out-Null
+          & "${env:ProgramFiles(x86)}/Inno Setup 6/ISCC.exe" /? | Select-Object -First 1
+          $v = (Get-Content src-tauri/tauri.conf.json | ConvertFrom-Json).version
+          powershell -ExecutionPolicy Bypass -File packaging/build-installer.ps1 -Exe src-tauri/target/release/stellarconvert.exe -Version $v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item src-tauri/target/release/stellarconvert.exe "dist/StellarConvert_${v}_x64-portable.exe"
+
+      # the app installs an update only if its installer is signed by the release key (src-tauri/src/update.rs): each
+      # file gets a .sig made with the STELLARCONVERT_RELEASE_KEY secret (tools/release-sign.mjs). Without the secret
+      # the release is still published, unsigned: the app then only offers its page
+      - name: Sign the release files (Ed25519, for the app's updater)
+        if: runner.os == 'Windows' && startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          STELLARCONVERT_RELEASE_KEY: ${{ secrets.STELLARCONVERT_RELEASE_KEY }}
+        run: |
+          v=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          if [ -z "$STELLARCONVERT_RELEASE_KEY" ]; then
+            echo "::notice::Not signed here: the maintainer signs the release on his PC (node tools/release-sign.mjs sign ... --version $v --key ~/.stellarvisor-release/release-key.pem) and uploads the .sig files, as StellarHub does"
+          else
+            node tools/release-sign.mjs sign "dist/StellarConvert_${v}_x64-setup.exe" "dist/StellarConvert_${v}_x64-portable.exe" --version "$v"
+          fi
+
+      - name: Sizes
+        shell: bash
+        run: |
+          ls -la src-tauri/target/release/bundle/*/ || true
+          ls -la src-tauri/target/universal-apple-darwin/release/bundle/*/ || true
+          ls -la src-tauri/target/release/stellarconvert* || true
+          ls -la dist || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StellarConvert-${{ runner.os }}
+          if-no-files-found: error
+          path: |
+            dist/*.exe
+            dist/*.sha256
+            dist/*.sig
+            src-tauri/target/release/bundle/deb/*.deb
+            src-tauri/target/release/bundle/appimage/*.AppImage
+            src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+
+      # the exact versions of every crate this build used, to keep in the repository (src-tauri/Cargo.lock)
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Windows'
+        with:
+          name: Cargo-lock
+          path: src-tauri/Cargo.lock
+
+      # the bare program, to try a build without installing it (Windows)
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Windows'
+        with:
+          name: StellarConvert-portable-exe
+          path: src-tauri/target/release/stellarconvert.exe
+
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: StellarConvert ${{ github.ref_name }}
+          files: |
+            dist/*.exe
+            dist/*.sha256
+            dist/*.sig
+            src-tauri/target/release/bundle/deb/*.deb
+            src-tauri/target/release/bundle/appimage/*.AppImage
+            src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+          body_path: docs/release-notes.md
