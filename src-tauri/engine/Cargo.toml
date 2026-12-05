@@ -1,0 +1,48 @@
+[package]
+name = "stellar-engine"
+version = "1.0.0"
+description = "StellarConvert's conversion engine: images, documents, data, archives, subtitles, and FFmpeg for sound and video"
+authors = ["Esteban Arosemena"]
+license = "GPL-3.0-or-later"
+repository = "https://github.com/estebanarosemena/StellarConvert"
+edition = "2021"
+rust-version = "1.85"
+
+[lib]
+name = "engine"
+path = "src/lib.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+
+# images: decoders and encoders in pure Rust (only the formats StellarConvert offers)
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "bmp", "ico", "tiff", "tga", "pnm", "qoi", "webp", "hdr"] }
+# lossy WebP (the image crate writes WebP lossless only): Google's libwebp, built from source
+webp = "0.3"
+# SVG drawn to a picture
+resvg = { version = "0.50", default-features = false, features = ["text", "system-fonts", "raster-images"] }
+
+# data: tables and structured text
+csv = "1"
+serde_yaml = "0.9"
+toml = { version = "1", features = ["preserve_order"] }
+quick-xml = "0.42"
+calamine = "0.39"
+rust_xlsxwriter = { version = "0.105", default-features = false }
+
+# documents
+pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
+encoding_rs = "0.8"
+
+# PDF: pictures into one PDF, PDFs merged
+lopdf = { version = "0.48", default-features = false }
+
+# archives
+zip = { version = "9", default-features = false, features = ["deflate"] }
+tar = "0.4"
+flate2 = "1"
+sevenz-rust2 = { version = "0.27", default-features = false, features = ["compress"] }
+
+[dev-dependencies]
+tempfile = "3"

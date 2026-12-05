@@ -1,0 +1,24 @@
+# Rust / Tauri build output
+src-tauri/target/
+src-tauri/engine/target/
+src-tauri/gen/schemas/
+target/
+
+# Node (the Tauri CLI runs through npx; nothing is installed in the repo)
+node_modules/
+
+# editors and system
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# local data
+*.log
+
+# Windows installer: artwork drawn by tools/make_installer_assets.py, and the installers built
+build/installer-assets/
+dist/
+
+.claude/worktrees/

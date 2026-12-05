@@ -1,0 +1,354 @@
+[
+  {
+    "event": "app_exit",
+    "id": "app_exit.orbital-app-exit",
+    "family": "Orbital (original)",
+    "license": "CC0-1.0",
+    "author": "StellarHub project (procedurally generated, _tools/orbital_synth.py)",
+    "sourceUrl": "",
+    "attribution": "",
+    "durationMs": 1200
+  },
+  {
+    "event": "app_start",
+    "id": "app_start.orbital-app-start",
+    "family": "Orbital (original)",
+    "license": "CC0-1.0",
+    "author": "StellarHub project (procedurally generated, _tools/orbital_synth.py)",
+    "sourceUrl": "",
+    "attribution": "",
+    "durationMs": 2423
+  },
+  {
+    "event": "click",
+    "id": "click.orbital-click",
+    "family": "Orbital (original)",
+    "license": "CC0-1.0",
+    "author": "StellarHub project (procedurally generated, _tools/orbital_synth.py)",
+    "sourceUrl": "",
+    "attribution": "",
+    "durationMs": 154
+  },
+  {
+    "event": "copy",
+    "id": "copy.orbital-copy",
+    "family": "Orbital (original)",
+    "license": "CC0-1.0",
+    "author": "StellarHub project (procedurally generated, _tools/orbital_synth.py)",
+    "sourceUrl": "",
+    "attribution": "",
+    "durationMs": 279
+  },
+  {
+    "event": "delete",
+    "id": "delete.orbital-delete",
+    "family": "Orbital (original)",
+    "license": "CC0-1.0",
+    "author": "StellarHub project (procedurally generated, _tools/orbital_synth.py)",
+    "sourceUrl": "",
+    "attribution": "",
+    "durationMs": 399
+  },
+  {
+    "event": "dropdown",
+    "id": "dropdown.orbital-dropdown",
+    "family": "Orbital (original)",
+    "license": "CC0-1.0",
+    "author": "StellarHub project (procedurally generated, _tools/orbital_synth.py)",
+    "sourceUrl": "",
+    "attribution": "",
+    "durationMs": 221
+  },
+  {
+    "event": "error",
+    "id": "error.orbital-error",
+    "family": "Orbital (original)",
+    "license": "CC0-1.0",
+    "author": "StellarHub project (procedurally generated, _tools/orbital_synth.py)",
+    "sourceUrl": "",
+    "attribution": "",
+    "durationMs": 606
+  },
+  {
+    "event": "focus_move",
+    "id": "focus_move.orbital-focus-move",
+    "family": "Orbital (original)",
+    "license": "CC0-1.0",
+    "author": "StellarHub project (procedurally generated, _tools/orbital_synth.py)",
+    "sourceUrl": "",
+    "attribution": "",
+    "durationMs": 115
+  },
+  {
+    "event": "hover",
+    "id": "hover_soft.orbital-low-glass",
+    "family": "Orbital (original)",
+    "license": "CC0-1.0",
+    "author": "StellarHub project (procedurally generated, _tools/orbital_synth.py)",
+    "sourceUrl": "",
+    "attribution": "",
+    "durationMs": 70,
+    "note": "level raised to the primary hover's loudness"
+  },
+  {
+    "event": "hover_soft",
+    "id": "hover_soft.freesound-hover-muted",
+    "family": "Freesound: unfa (derived)",
+    "license": "CC0-1.0",
+    "author": "unfa",
+    "sourceUrl": "https://freesound.org/people/unfa/sounds/565131/",
+    "attribution": "",
+    "durationMs": 60,
+    "note": "a touch quieter (-1.5 dB)"
+  },
+  {
+    "event": "key_type",
+    "id": "key_type.orbital-soft",
+    "family": "Orbital (original)",
+    "license": "CC0-1.0",
+    "author": "StellarHub project (procedurally generated, _tools/orbital_synth.py)",
+    "sourceUrl": "",
+    "attribution": "",
+    "durationMs": 31
+  },
+  {
+    "event": "navigate_click",
+    "id": "navigate_click.orbital-trackpad",
+    "family": "Orbital (original)",
+    "license": "CC0-1.0",
+    "author": "StellarHub project (procedurally generated, _tools/orbital_synth.py)",
+    "sourceUrl": "",
+    "attribution": "",
+    "durationMs": 30
+  },
+  {
+    "event": "navigate_swoosh_1",
+    "id": "navigate_swoosh.orbital-rise",
+    "family": "Orbital (original)",
+    "license": "CC0-1.0",
+    "author": "StellarHub project (procedurally generated, _tools/orbital_synth.py)",
+    "sourceUrl": "",
+    "attribution": "",
+    "durationMs": 270
+  },
+  {
+    "event": "navigate_swoosh_2",
+    "id": "navigate_swoosh.orbital-fall",
+    "family": "Orbital (original)",
+    "license": "CC0-1.0",
+    "author": "StellarHub project (procedurally generated, _tools/orbital_synth.py)",
+    "sourceUrl": "",
+    "attribution": "",
+    "durationMs": 257
+  },
+  {
+    "event": "navigate_swoosh_3",
+    "id": "navigate_swoosh.orbital-arc",
+    "family": "Orbital (original)",
+    "license": "CC0-1.0",
+    "author": "StellarHub project (procedurally generated, _tools/orbital_synth.py)",
+    "sourceUrl": "",
+    "attribution": "",
+    "durationMs": 284
+  },
+  {
+    "event": "navigate_swoosh_4",
+    "id": "navigate_swoosh.orbital-glint",
+    "family": "Orbital (original)",
+    "license": "CC0-1.0",
+    "author": "StellarHub project (procedurally generated, _tools/orbital_synth.py)",
+    "sourceUrl": "",
+    "attribution": "",
+    "durationMs": 290
+  },
+  {
+    "event": "navigate_swoosh_5",
+    "id": "navigate_swoosh.orbital-pan",
+    "family": "Orbital (original)",
+    "license": "CC0-1.0",
+    "author": "StellarHub project (procedurally generated, _tools/orbital_synth.py)",
+    "sourceUrl": "",
+    "attribution": "",
+    "durationMs": 283
+  },
+  {
+    "event": "navigate_swoosh_6",
+    "id": "navigate_swoosh.orbital-breath",
+    "family": "Orbital (original)",
+    "license": "CC0-1.0",
+    "author": "StellarHub project (procedurally generated, _tools/orbital_synth.py)",
+    "sourceUrl": "",
+    "attribution": "",
+    "durationMs": 278
+  },
+  {
+    "event": "navigate_swoosh_7",
+    "id": "navigate_swoosh.orbital-tonal",
+    "family": "Orbital (original)",
+    "license": "CC0-1.0",
+    "author": "StellarHub project (procedurally generated, _tools/orbital_synth.py)",
+    "sourceUrl": "",
+    "attribution": "",
+    "durationMs": 268
+  },
+  {
+    "event": "palette_open",
+    "id": "palette_open.orbital-palette-open",
+    "family": "Orbital (original)",
+    "license": "CC0-1.0",
+    "author": "StellarHub project (procedurally generated, _tools/orbital_synth.py)",
+    "sourceUrl": "",
+    "attribution": "",
+    "durationMs": 563
+  },
+  {
+    "event": "panel_close",
+    "id": "panel_close.orbital-panel-close",
+    "family": "Orbital (original)",
+    "license": "CC0-1.0",
+    "author": "StellarHub project (procedurally generated, _tools/orbital_synth.py)",
+    "sourceUrl": "",
+    "attribution": "",
+    "durationMs": 332
+  },
+  {
+    "event": "panel_open",
+    "id": "panel_open.orbital-panel-open",
+    "family": "Orbital (original)",
+    "license": "CC0-1.0",
+    "author": "StellarHub project (procedurally generated, _tools/orbital_synth.py)",
+    "sourceUrl": "",
+    "attribution": "",
+    "durationMs": 478
+  },
+  {
+    "event": "progress_tick",
+    "id": "progress_tick.orbital-progress-tick",
+    "family": "Orbital (original)",
+    "license": "CC0-1.0",
+    "author": "StellarHub project (procedurally generated, _tools/orbital_synth.py)",
+    "sourceUrl": "",
+    "attribution": "",
+    "durationMs": 27
+  },
+  {
+    "event": "refresh",
+    "id": "refresh.orbital-refresh",
+    "family": "Orbital (original)",
+    "license": "CC0-1.0",
+    "author": "StellarHub project (procedurally generated, _tools/orbital_synth.py)",
+    "sourceUrl": "",
+    "attribution": "",
+    "durationMs": 498
+  },
+  {
+    "event": "scan_start",
+    "id": "scan_start.orbital-pulse",
+    "family": "Orbital (original)",
+    "license": "CC0-1.0",
+    "author": "StellarHub project (procedurally generated, _tools/orbital_synth.py)",
+    "sourceUrl": "",
+    "attribution": "",
+    "durationMs": 270
+  },
+  {
+    "event": "success",
+    "id": "success.orbital-success",
+    "family": "Orbital (original)",
+    "license": "CC0-1.0",
+    "author": "StellarHub project (procedurally generated, _tools/orbital_synth.py)",
+    "sourceUrl": "",
+    "attribution": "",
+    "durationMs": 1002
+  },
+  {
+    "event": "tab_switch",
+    "id": "tab_switch.orbital-tab-switch",
+    "family": "Orbital (original)",
+    "license": "CC0-1.0",
+    "author": "StellarHub project (procedurally generated, _tools/orbital_synth.py)",
+    "sourceUrl": "",
+    "attribution": "",
+    "durationMs": 212
+  },
+  {
+    "event": "toast",
+    "id": "toast.jcsounds-single-2",
+    "family": "JC Sounds",
+    "license": "CC-BY-4.0",
+    "author": "JC Sounds",
+    "sourceUrl": "https://opengameart.org/content/jc-sounds-ui-utility-pack-vol-1",
+    "attribution": "\"UI_Single_Set 2_01.wav\" from \"UI Utility Pack Vol 1\" — Credit: JC Sounds (https://opengameart.org/content/jc-sounds-ui-utility-pack-vol-1), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Modified: trimmed, faded and loudness-normalized.",
+    "durationMs": 400
+  },
+  {
+    "event": "toggle_off",
+    "id": "toggle_off.orbital-toggle-off",
+    "family": "Orbital (original)",
+    "license": "CC0-1.0",
+    "author": "StellarHub project (procedurally generated, _tools/orbital_synth.py)",
+    "sourceUrl": "",
+    "attribution": "",
+    "durationMs": 320
+  },
+  {
+    "event": "toggle_on",
+    "id": "toggle_on.orbital-toggle-on",
+    "family": "Orbital (original)",
+    "license": "CC0-1.0",
+    "author": "StellarHub project (procedurally generated, _tools/orbital_synth.py)",
+    "sourceUrl": "",
+    "attribution": "",
+    "durationMs": 297
+  },
+  {
+    "event": "unavailable",
+    "id": "unavailable.orbital-unavailable",
+    "family": "Orbital (original)",
+    "license": "CC0-1.0",
+    "author": "StellarHub project (procedurally generated, _tools/orbital_synth.py)",
+    "sourceUrl": "",
+    "attribution": "",
+    "durationMs": 245
+  },
+  {
+    "event": "undo",
+    "id": "undo.orbital-undo",
+    "family": "Orbital (original)",
+    "license": "CC0-1.0",
+    "author": "StellarHub project (procedurally generated, _tools/orbital_synth.py)",
+    "sourceUrl": "",
+    "attribution": "",
+    "durationMs": 302
+  },
+  {
+    "event": "update_available",
+    "id": "update_available.orbital-update-available",
+    "family": "Orbital (original)",
+    "license": "CC0-1.0",
+    "author": "StellarHub project (procedurally generated, _tools/orbital_synth.py)",
+    "sourceUrl": "",
+    "attribution": "",
+    "durationMs": 960
+  },
+  {
+    "event": "update_installed",
+    "id": "update_installed.orbital-update-installed",
+    "family": "Orbital (original)",
+    "license": "CC0-1.0",
+    "author": "StellarHub project (procedurally generated, _tools/orbital_synth.py)",
+    "sourceUrl": "",
+    "attribution": "",
+    "durationMs": 1200
+  },
+  {
+    "event": "warning",
+    "id": "warning.orbital-warning",
+    "family": "Orbital (original)",
+    "license": "CC0-1.0",
+    "author": "StellarHub project (procedurally generated, _tools/orbital_synth.py)",
+    "sourceUrl": "",
+    "attribution": "",
+    "durationMs": 583
+  }
+]
