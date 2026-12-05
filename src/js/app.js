@@ -41,7 +41,21 @@ $('#sideBtn').innerHTML = ic('panel');
 $('#sideAdd').innerHTML = ic('plus');
 $('#dropIc').innerHTML = ic('down');
 $('#clAll').innerHTML = ic('check');
-$('#cvDrop').innerHTML = `<span class="hd-ic">${ic('down')}</span><b>${t('Drop files or folders here')}</b><small>${t('or click to choose them. Each one keeps its name and gets its new format; the originals stay as they are.')}</small>`;
+/* the welcome: drop anything, over two bands that keep passing (every format it reads; what it turns them into) */
+function paintDrop() {
+  const chip = e => `<span class="mq-c">${fic(R.fileIcon(`x.${e}`))}<i>${esc(e.toUpperCase())}</i></span>`;
+  const pair = ([a, b]) => `<span class="mq-c pair">${fic(R.fileIcon(`x.${a}`))}<i>${esc(a.toUpperCase())}</i>${ic('arrow')}${fic(R.fileIcon(`x.${b}`))}<i>${esc(b.toUpperCase())}</i></span>`;
+  const PAIRS = [['heic', 'jpg'], ['mp4', 'mp3'], ['pdf', 'png'], ['csv', 'xlsx'], ['docx', 'md'], ['wav', 'flac'], ['srt', 'vtt'], ['png', 'pdf'], ['mov', 'mp4'], ['json', 'yaml'], ['webp', 'jpg'],
+    ['xlsx', 'csv'], ['mkv', 'mp4'], ['md', 'docx'], ['m4a', 'mp3'], ['zip', '7z'], ['html', 'docx'], ['gif', 'png'], ['ass', 'srt'], ['jpg', 'webp']];
+  /* one of each kind in turn, so the band never shows thirteen pictures in a row */
+  const mixed = () => { const by = {}; (R.CATALOG || []).forEach(f => (by[f.kind] = by[f.kind] || []).push(f)); const out = [], ks = Object.values(by);
+    for (let i = 0; out.length < (R.CATALOG || []).length; i++) ks.forEach(k => { if (k[i]) out.push(k[i]); }); return out; };
+  /* each band twice over, moved by half its width: it never ends */
+  const band = (items, rev) => `<span class="mq-row${rev ? ' rev' : ''}"><span class="mq-track" style="--n:${items.length}">${items.join('')}${items.join('')}</span></span>`;
+  $('#cvDrop').innerHTML = `<span class="cd-in"><span class="hd-ic">${ic('down')}</span><b>${t('Drop any file here')}</b><small>${t('or click to choose them. Each one keeps its name and gets its new format; the originals stay as they are.')}</small></span>`
+    + `<span class="mq" aria-hidden="true">${band(mixed().map(f => chip(f.ext[0])), false)}${band(PAIRS.map(pair), true)}</span>`;
+}
+paintDrop();
 const paintSound = () => { const b = $('#sndBtn'), tip = S.sounds ? t('Mute sounds') : t('Turn on sounds'); b.innerHTML = ic(S.sounds ? 'soundOn' : 'soundOff'); b.title = tip; b.setAttribute('aria-label', tip); };
 paintSound();
 if (PREVIEW) { const c = $('#pvChip'); c.hidden = false; c.textContent = t('Preview'); c.title = t('In the browser nothing is converted: the bars only show how it looks. The desktop app converts for real.'); }

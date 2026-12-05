@@ -94,7 +94,24 @@ body.side-drag{cursor:col-resize;user-select:none}
 .cv-drop:hover .hd-ic{transform:translateY(2px)}
 .hd-ic{width:50px;height:50px;border-radius:15px;display:grid;place-items:center;background:var(--ice-soft);color:var(--accent2);transition:transform calc(260ms*var(--f)) var(--e-snap)}
 .hd-ic svg{width:23px;height:23px}
-.cv-drop b{color:var(--ink);font-weight:600;font-size:var(--fs-body);margin-top:4px}
+.cv-drop{position:relative;overflow:hidden;flex:1 0 auto;min-height:clamp(300px,50vh,460px);justify-content:center;padding:28px 0;gap:28px}
+.cd-in{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:0 22px}
+.cv-drop .cd-in b{color:var(--ink);font:500 22px/1.15 var(--display);letter-spacing:-.025em;margin-top:6px}
+/* the bands: every format it reads, then what it makes of them, passing for ever (faded at both ends) */
+.mq{flex:none;align-self:stretch;display:flex;flex-direction:column;gap:10px;min-width:0;
+  -webkit-mask-image:linear-gradient(90deg,transparent,black 12%,black 88%,transparent);mask-image:linear-gradient(90deg,transparent,black 12%,black 88%,transparent)}
+.mq-row{display:flex;overflow:hidden}
+.mq-track{flex:none;display:flex;gap:8px;padding-right:8px;animation:mqRun calc(var(--n)*2.4s/max(var(--f),.35)) linear infinite}
+.mq-row.rev .mq-track{animation-direction:reverse;animation-duration:calc(var(--n)*3.6s/max(var(--f),.35))}
+.cv-drop:hover .mq-track{animation-play-state:paused}
+.mq-c{flex:none;display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px 0 10px;border-radius:999px;background:var(--raise);border:1px solid var(--line);
+  font-size:12px;font-weight:600;line-height:1;letter-spacing:.05em;font-variant-numeric:tabular-nums;color:var(--mute)}
+.mq-c .fic{width:20px;height:20px}
+.mq-c i{font-style:normal}
+.mq-c.pair{background:var(--acc-soft);border-color:var(--acc-line);color:var(--ink)}
+.mq-c.pair svg{width:13px;height:13px;color:var(--accent2);margin:0 1px}
+@keyframes mqRun{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.mq-track{animation:none}}
 .cv-drop small{max-width:380px;font-size:var(--fs-sm);line-height:1.5}
 .cv-kinds-sec{flex:none}
 .hm-h{display:flex;align-items:center;margin-bottom:12px}
