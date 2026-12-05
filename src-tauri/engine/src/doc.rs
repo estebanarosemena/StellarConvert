@@ -545,7 +545,12 @@ fn charset_label(opts: &Options) -> &str {
 
 /// The page's <meta charset> (or http-equiv content="...; charset=") made to say `label`.
 fn set_charset(html: &str, label: &str) -> String {
-    let lower = html[..html.len().min(4096)].to_ascii_lowercase();
+    // the first 4 KB, cut where a character ends (a page is any text)
+    let mut n = html.len().min(4096);
+    while !html.is_char_boundary(n) {
+        n -= 1;
+    }
+    let lower = html[..n].to_ascii_lowercase();
     let Some(i) = lower.find("charset=") else { return html.to_string() };
     let mut start = i + 8;
     let bytes = html.as_bytes();

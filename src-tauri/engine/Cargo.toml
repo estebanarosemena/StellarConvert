@@ -46,3 +46,9 @@ sevenz-rust2 = { version = "0.27", default-features = false, features = ["compre
 
 [dev-dependencies]
 tempfile = "3"
+
+# the codecs optimized even in tests: a debug image or zip crate is 20-50 times slower, and the tests feed it real files
+[profile.dev.package."*"]
+opt-level = 2
+[profile.dev]
+opt-level = 1

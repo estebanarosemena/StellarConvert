@@ -13,14 +13,16 @@ choose what they become, and they are converted on your own computer, many at on
 
 **[📂 Everything it converts](FORMATS.md)** · **[⬇️ Download](https://github.com/estebanarosemena/StellarConvert/releases/latest)** · **[📝 What's new](CHANGELOG.md)**
 
-![StellarConvert: a list of files, each with what it becomes, and the panel that chooses it](docs/img/convert.png)
+![StellarConvert: drop any file, over bands of the formats it reads and what it makes of them](docs/img/home.png)
 
 <table>
 <tr>
-<td width="50%"><img src="docs/img/formats.png" alt="Formats: everything it reads and what each one can become" width="100%"></td>
-<td width="50%"><img src="docs/img/history.png" alt="History: what was converted, by day" width="100%"></td>
+<td width="33%"><img src="docs/img/convert.png" alt="Each file with what it becomes, and the panel that chooses it" width="100%"></td>
+<td width="33%"><img src="docs/img/formats.png" alt="Formats: everything it reads and what each one can become" width="100%"></td>
+<td width="33%"><img src="docs/img/history.png" alt="History: what was converted, by day" width="100%"></td>
 </tr>
 <tr>
+<td align="center"><sub>Each file with what it becomes</sub></td>
 <td align="center"><sub>Formats: everything it reads and what each one can become</sub></td>
 <td align="center"><sub>History: what was converted, by day</sub></td>
 </tr>
