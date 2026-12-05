@@ -29,11 +29,17 @@ const MAX_ADD: usize = 5000;
 #[derive(Default)]
 pub struct Pending(Mutex<Vec<String>>);
 
-/// What the person gave StellarConvert: files it may read, folders it may write new files into.
+/// What the person gave StellarConvert: files it may read (picked, dropped, sent from the system, or inside a folder
+/// that was dropped or picked to add), and folders it may write new files into (the folders of those files, and the
+/// ones chosen as the place results go, remembered in folders.json so a chosen folder stays chosen).
 #[derive(Default)]
 pub struct Allowed {
     files: Mutex<HashSet<String>>,
+    /// folders whose files may be added (dropped or picked to add)
+    roots: Mutex<Vec<String>>,
     folders: Mutex<Vec<String>>,
+    /// where the chosen folders are remembered
+    store: Mutex<Option<PathBuf>>,
 }
 
 /// One spelling per path (Windows paths are compared without case and with backslashes).
@@ -54,16 +60,67 @@ impl Allowed {
             f.insert(key(p));
         }
     }
-    pub fn allow_folder(&self, p: &str) {
-        if let Ok(mut f) = self.folders.lock() {
-            let k = key(p);
-            if !f.contains(&k) {
+    /// A folder results may be written in; `remember` keeps it for the next starts.
+    pub fn allow_folder(&self, p: &str, remember: bool) {
+        let k = key(p);
+        let added = match self.folders.lock() {
+            Ok(mut f) if !f.contains(&k) => {
                 f.push(k);
+                true
+            }
+            _ => false,
+        };
+        if added && remember {
+            self.save();
+        }
+    }
+    pub fn allow_root(&self, p: &str) {
+        if let Ok(mut r) = self.roots.lock() {
+            let k = key(p);
+            if !r.contains(&k) {
+                r.push(k);
             }
         }
     }
     pub fn may_read(&self, p: &str) -> bool {
         self.files.lock().map(|f| f.contains(&key(p))).unwrap_or(false)
+    }
+    /// This path may be added to the list: a file given before, or anything in a folder that was dropped or picked.
+    pub fn may_add(&self, p: &str) -> bool {
+        let k = key(p);
+        if climbs(&k) {
+            return false;
+        }
+        if self.may_read(p) {
+            return true;
+        }
+        let sep = if cfg!(windows) { "\\" } else { "/" };
+        self.roots.lock().map(|r| r.iter().any(|f| k == *f || k.starts_with(&format!("{f}{sep}")))).unwrap_or(false)
+    }
+    fn load(&self, file: PathBuf) {
+        if let Ok(b) = fs::read(&file) {
+            if let Ok(list) = serde_json::from_slice::<Vec<String>>(&b) {
+                if let Ok(mut f) = self.folders.lock() {
+                    for p in list.into_iter().take(200) {
+                        let k = key(&p);
+                        if !f.contains(&k) && Path::new(&p).is_absolute() && !climbs(&k) {
+                            f.push(k);
+                        }
+                    }
+                }
+            }
+        }
+        if let Ok(mut s) = self.store.lock() {
+            *s = Some(file);
+        }
+    }
+    fn save(&self) {
+        let Some(file) = self.store.lock().ok().and_then(|s| s.clone()) else { return };
+        let list: Vec<String> = self.folders.lock().map(|f| f.iter().rev().take(200).rev().cloned().collect()).unwrap_or_default();
+        if let Some(d) = file.parent() {
+            let _ = fs::create_dir_all(d);
+        }
+        let _ = fs::write(file, serde_json::to_vec(&list).unwrap_or_default());
     }
     /// New files may be made in the folder of a file that was added, or in (or under) a folder the person chose.
     pub fn may_write_in(&self, dir: &str) -> bool {
@@ -138,6 +195,13 @@ fn add_paths(paths: Vec<String>, allowed: State<'_, Allowed>) -> Vec<Item> {
         if out.len() >= MAX_ADD {
             break;
         }
+        // only what the person gave: a dropped path may reach the page a moment before its drop event reaches here
+        if !allowed.may_add(&p) {
+            std::thread::sleep(Duration::from_millis(150));
+            if !allowed.may_add(&p) {
+                continue;
+            }
+        }
         let path = PathBuf::from(&p);
         let Ok(md) = fs::metadata(&path) else { continue };
         if md.is_file() {
@@ -187,9 +251,41 @@ fn take_pending(pending: State<'_, Pending>) -> Vec<String> {
     pending.0.lock().map(|mut v| std::mem::take(&mut *v)).unwrap_or_default()
 }
 
-/// The folder dialog, in the app: new files may then be written in the folder the person chooses.
+/// The file dialog, in the app: the files the person picks may then be read and converted beside themselves.
 #[tauri::command(async)]
-fn pick_folder(app: AppHandle, window: tauri::Window, title: Option<String>, allowed: State<'_, Allowed>) -> Result<Option<String>, String> {
+fn pick_files(app: AppHandle, window: tauri::Window, title: Option<String>, multiple: Option<bool>, filters: Option<Vec<(String, Vec<String>)>>, allowed: State<'_, Allowed>) -> Vec<String> {
+    use tauri_plugin_dialog::DialogExt;
+    #[allow(unused_mut)]
+    let mut d = app.dialog().file().set_title(title.unwrap_or_default());
+    for (name, ext) in filters.unwrap_or_default().iter().take(8) {
+        let ext: Vec<&str> = ext.iter().map(String::as_str).take(400).collect();
+        d = d.add_filter(name, &ext);
+    }
+    #[cfg(any(windows, target_os = "macos"))]
+    {
+        d = d.set_parent(&window);
+    }
+    #[cfg(not(any(windows, target_os = "macos")))]
+    let _ = &window;
+    let picked: Vec<PathBuf> = if multiple.unwrap_or(true) {
+        d.blocking_pick_files().unwrap_or_default().into_iter().filter_map(|f| f.into_path().ok()).collect()
+    } else {
+        d.blocking_pick_file().and_then(|f| f.into_path().ok()).into_iter().collect()
+    };
+    picked
+        .into_iter()
+        .map(|p| {
+            let s = p.to_string_lossy().into_owned();
+            allowed.allow_file(&s);
+            s
+        })
+        .collect()
+}
+
+/// The folder dialog, in the app. `purpose` "add": its files may be added to the list; "out" (the default): results may
+/// be written in it, now and at the next starts.
+#[tauri::command(async)]
+fn pick_folder(app: AppHandle, window: tauri::Window, title: Option<String>, purpose: Option<String>, allowed: State<'_, Allowed>) -> Result<Option<String>, String> {
     use tauri_plugin_dialog::DialogExt;
     #[allow(unused_mut)]
     let mut d = app.dialog().file().set_title(title.unwrap_or_default());
@@ -203,7 +299,11 @@ fn pick_folder(app: AppHandle, window: tauri::Window, title: Option<String>, all
         return Ok(None);
     };
     let chosen = chosen.to_string_lossy().into_owned();
-    allowed.allow_folder(&chosen);
+    if purpose.as_deref() == Some("add") {
+        allowed.allow_root(&chosen);
+    } else {
+        allowed.allow_folder(&chosen, true);
+    }
     Ok(Some(chosen))
 }
 
@@ -266,9 +366,15 @@ async fn write_result(request: tauri::ipc::Request<'_>, allowed: State<'_, Allow
     Ok(s)
 }
 
-/// Shows the file in the system's file manager.
+/// Shows the file in the system's file manager: a file that was added, or a result StellarConvert made.
 #[tauri::command(async)]
-fn reveal(path: String) -> Result<(), String> {
+fn reveal(path: String, allowed: State<'_, Allowed>, made: State<'_, jobs::Made>) -> Result<(), String> {
+    if !allowed.may_read(&path) && !made.has(&path) {
+        return Err("not_allowed".into());
+    }
+    if !Path::new(&path).exists() {
+        return Err("gone".into());
+    }
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
@@ -287,6 +393,12 @@ fn reveal(path: String) -> Result<(), String> {
     Ok(())
 }
 
+/// Which of these results are still there (the History page dims the ones that were moved or deleted).
+#[tauri::command(async)]
+fn results_exist(paths: Vec<String>, made: State<'_, jobs::Made>) -> Vec<bool> {
+    paths.iter().take(5000).map(|p| made.has(p) && Path::new(p).is_file()).collect()
+}
+
 /// Opens a result StellarConvert made with the app the system uses for it. Only results: a page can't make it run
 /// anything else.
 #[tauri::command(async)]
@@ -294,6 +406,9 @@ fn open_result(app: AppHandle, path: String, made: State<'_, jobs::Made>) -> Res
     use tauri_plugin_opener::OpenerExt;
     if !made.has(&path) {
         return Err("not_allowed".into());
+    }
+    if !Path::new(&path).is_file() {
+        return Err("gone".into());
     }
     app.opener().open_path(path, None::<&str>).map_err(err)
 }
@@ -355,6 +470,7 @@ fn second_start(app: &AppHandle, argv: Vec<String>, cwd: String) {
             if p.is_relative() && !cwd.is_empty() { PathBuf::from(&cwd).join(p).to_string_lossy().into_owned() } else { f }
         })
         .collect();
+    allow_given(&app.state::<Allowed>(), &files);
     if !files.is_empty() {
         if let Ok(mut v) = app.state::<Pending>().0.lock() {
             v.extend(files);
@@ -365,6 +481,17 @@ fn second_start(app: &AppHandle, argv: Vec<String>, cwd: String) {
         let _ = w.unminimize();
         let _ = w.show();
         let _ = w.set_focus();
+    }
+}
+
+/// Files and folders the system gave StellarConvert (its start, a drop, Open with): they may be added to the list.
+fn allow_given(allowed: &Allowed, paths: &[String]) {
+    for p in paths {
+        match fs::metadata(p) {
+            Ok(md) if md.is_dir() => allowed.allow_root(p),
+            Ok(_) => allowed.allow_file(p),
+            Err(_) => {}
+        }
     }
 }
 
@@ -394,12 +521,14 @@ fn main() {
             if p.is_relative() { std::env::current_dir().map(|d| d.join(&p).to_string_lossy().into_owned()).unwrap_or(f) } else { f }
         })
         .collect();
+    let allowed = Allowed::default();
+    allow_given(&allowed, &files);
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, argv, cwd| second_start(app, argv, cwd)))
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .manage(Pending(Mutex::new(files)))
-        .manage(Allowed::default())
+        .manage(allowed)
         .manage(jobs::Made::default())
         .manage(jobs::Queue::default())
         .manage(ffmpeg::Ffmpeg::default())
@@ -409,7 +538,9 @@ fn main() {
             add_paths,
             formats,
             take_pending,
+            pick_files,
             pick_folder,
+            results_exist,
             read_bytes,
             write_result,
             reveal,
@@ -434,7 +565,18 @@ fn main() {
             update::update_install,
             update::update_after
         ])
+        // files dropped on the window: allowed here, before the page asks for them (add_paths)
+        .on_window_event(|w, e| {
+            if let tauri::WindowEvent::DragDrop(tauri::DragDropEvent::Drop { paths, .. }) = e {
+                let list: Vec<String> = paths.iter().map(|p| p.to_string_lossy().into_owned()).collect();
+                allow_given(&w.state::<Allowed>(), &list);
+            }
+        })
         .setup(|app| {
+            if let Ok(dir) = app.path().app_local_data_dir() {
+                app.state::<Allowed>().load(dir.join("folders.json"));
+                app.state::<jobs::Made>().load(dir.join("results.json"));
+            }
             update::cleanup(app.handle().clone());
             ffmpeg::init(app.handle());
             jobs::cleanup_temp();

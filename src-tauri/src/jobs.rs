@@ -18,18 +18,65 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use tauri::{AppHandle, Emitter, Manager, State};
 
-/// The results StellarConvert made in this session: only these can be opened from the interface.
+/// The results StellarConvert made (the last few thousand, remembered in results.json for the History page): only
+/// these can be opened from the interface.
 #[derive(Default)]
-pub struct Made(Mutex<HashSet<String>>);
+pub struct Made {
+    set: Mutex<HashSet<String>>,
+    order: Mutex<VecDeque<String>>,
+    store: Mutex<Option<PathBuf>>,
+}
+
+const MADE_KEPT: usize = 5000;
 
 impl Made {
     pub fn add(&self, p: &str) {
-        if let Ok(mut m) = self.0.lock() {
-            m.insert(crate::key(p));
+        let k = crate::key(p);
+        let new = self.set.lock().map(|mut m| m.insert(k.clone())).unwrap_or(false);
+        if !new {
+            return;
         }
+        if let Ok(mut o) = self.order.lock() {
+            o.push_back(k);
+            while o.len() > MADE_KEPT {
+                if let Some(old) = o.pop_front() {
+                    if let Ok(mut m) = self.set.lock() {
+                        m.remove(&old);
+                    }
+                }
+            }
+        }
+        self.save();
     }
     pub fn has(&self, p: &str) -> bool {
-        self.0.lock().map(|m| m.contains(&crate::key(p))).unwrap_or(false)
+        self.set.lock().map(|m| m.contains(&crate::key(p))).unwrap_or(false)
+    }
+    pub fn load(&self, file: PathBuf) {
+        if let Ok(b) = std::fs::read(&file) {
+            if let Ok(list) = serde_json::from_slice::<Vec<String>>(&b) {
+                if let (Ok(mut m), Ok(mut o)) = (self.set.lock(), self.order.lock()) {
+                    for k in list.into_iter().rev().take(MADE_KEPT).rev() {
+                        if m.insert(k.clone()) {
+                            o.push_back(k);
+                        }
+                    }
+                }
+            }
+        }
+        if let Ok(mut s) = self.store.lock() {
+            *s = Some(file);
+        }
+    }
+    fn save(&self) {
+        let Some(file) = self.store.lock().ok().and_then(|s| s.clone()) else { return };
+        let list: Vec<String> = self.order.lock().map(|o| o.iter().cloned().collect()).unwrap_or_default();
+        if let Some(d) = file.parent() {
+            let _ = std::fs::create_dir_all(d);
+        }
+        let tmp = file.with_extension("json.part");
+        if std::fs::write(&tmp, serde_json::to_vec(&list).unwrap_or_default()).is_ok() {
+            let _ = std::fs::rename(&tmp, &file);
+        }
     }
 }
 

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en" data-theme="deep" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StellarConvert</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M1.8 12.6A10.2 3 0 0 1 22.2 12.6' transform='rotate(-20 12 12.6)' stroke='%239ED6FF' stroke-opacity='.6' stroke-width='1.8'/%3E%3Ccircle cx='12' cy='12.4' r='5.6' fill='%23FF7A66'/%3E%3Cpath d='M22.2 12.6A10.2 3 0 0 1 1.8 12.6' transform='rotate(-20 12 12.6)' stroke='%230B1224' stroke-width='3'/%3E%3Cpath d='M22.2 12.6A10.2 3 0 0 1 1.8 12.6' transform='rotate(-20 12 12.6)' stroke='%239ED6FF' stroke-width='1.8'/%3E%3C/svg%3E">
+<script>
+/* light or dark before the first paint, from the saved setting (js/settings.js applies it again with everything else) */
+(function () { try { var s = JSON.parse(localStorage.getItem('sc.settings') || '{}'), m = s.mode === 'system' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : s.mode; if (m === 'light') document.documentElement.dataset.mode = 'light'; if (s.theme === 'dusk' || s.theme === 'eclipse') document.documentElement.dataset.theme = s.theme; } catch (e) {} })();
+</script>
+<style>
+/* loading screen (same as StellarHub): painted before the stylesheets, gone once the app is ready */
+#boot{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:radial-gradient(600px 360px at 50% 46%,rgba(158,214,255,.07),transparent 70%),#060A14;color:#E8EEF8;font:400 13px/1.4 system-ui,"Segoe UI",sans-serif;transition:opacity .45s ease}
+#boot.out{opacity:0;pointer-events:none}
+#boot .bt{display:flex;flex-direction:column;align-items:center;gap:18px}
+#boot svg{width:84px;height:84px;overflow:visible;filter:drop-shadow(0 0 22px rgba(255,122,102,.28))}
+#boot .bt-planet{transform-origin:12px 12.4px;animation:btBreath 2.6s ease-in-out infinite}
+#boot .bt-arrows{animation:btSwap 2.6s ease-in-out infinite}
+#boot .bt-glint{animation:btGlint 2.6s linear infinite}
+#boot b{font:600 19px/1 system-ui,"Segoe UI",sans-serif;letter-spacing:-.01em}
+#boot .bar{position:relative;width:150px;height:3px;border-radius:2px;background:rgba(232,238,248,.08);overflow:hidden}
+#boot .bar i{position:absolute;top:0;bottom:0;width:38%;border-radius:2px;background:linear-gradient(90deg,#9ED6FF,#FF7A66);animation:btBar 1.3s ease-in-out infinite}
+@keyframes btBreath{50%{transform:scale(1.04)}}
+@keyframes btSwap{50%{opacity:.55}}
+@keyframes btGlint{from{stroke-dashoffset:9}to{stroke-dashoffset:-100}}
+@keyframes btBar{from{left:-38%}to{left:100%}}
+@media (prefers-reduced-motion:reduce){#boot .bt-planet,#boot .bt-arrows{animation:none}#boot .bt-glint{display:none}#boot .bar i{animation:none;left:0;width:100%;opacity:.5}}
+html[data-mode=light] #boot{background:radial-gradient(600px 360px at 50% 46%,rgba(255,255,255,.7),transparent 70%),#F3F0E8;color:#141A2A}
+html[data-mode=light] #boot svg{filter:drop-shadow(0 6px 16px rgba(191,63,43,.22))}
+html[data-mode=light] #boot .bar{background:rgba(14,22,38,.09)}
+</style>
+<link rel="preload" href="fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/unbounded-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/stellar.css">
+<link rel="stylesheet" href="css/convert.css">
+<link rel="stylesheet" href="css/update.css">
+</head>
+<body class="frameless">
+<div id="boot" aria-busy="true"><div class="bt">
+  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><linearGradient id="btShade" x1="6.8" y1="7" x2="17.2" y2="18" gradientUnits="userSpaceOnUse"><stop stop-color="#fff" stop-opacity=".32"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#3A0614" stop-opacity=".36"/></linearGradient><mask id="btGap"><rect width="24" height="24" fill="#fff"/><path d="M22.2 12.6A10.2 3 0 0 1 1.8 12.6" transform="rotate(-20 12 12.6)" stroke="#000" stroke-width="2.4"/></mask></defs><path d="M1.8 12.6A10.2 3 0 0 1 22.2 12.6" transform="rotate(-20 12 12.6)" stroke="#9ED6FF" stroke-opacity=".5" stroke-width="1.2"/><g mask="url(#btGap)"><g class="bt-planet"><circle cx="12" cy="12.4" r="5.6" fill="#FF7A66"/><circle cx="12" cy="12.4" r="5.6" fill="url(#btShade)"/><path class="bt-arrows" d="M9 10.2h5.6M13.2 8.8l1.4 1.4-1.4 1.4M15 13h-5.6M10.8 11.6 9.4 13l1.4 1.4" stroke="#FFE1D6" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/></g></g><path d="M22.2 12.6A10.2 3 0 0 1 1.8 12.6" transform="rotate(-20 12 12.6)" stroke="#9ED6FF" stroke-width="1.2"/><path class="bt-glint" d="M22.2 12.6A10.2 3 0 0 1 1.8 12.6" transform="rotate(-20 12 12.6)" pathLength="100" stroke="#fff" stroke-opacity=".85" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="9 120" stroke-dashoffset="9"/></svg>
+  <b>StellarConvert</b><div class="bar"><i></i></div></div></div>
+
+<div class="atmo"></div>
+<canvas id="stars"></canvas>
+
+<header class="top">
+  <div class="top-l">
+    <div class="brand" id="brand" title="Go to Convert" data-t-attr="title"><span id="brandMk"></span>StellarConvert</div>
+    <button class="iconbtn" id="sideBtn" aria-label="Hide the panel" title="Hide the panel (Ctrl B)" data-t-attr="title aria-label"></button>
+    <nav class="top-nav" id="topNav" aria-label="Sections" data-t-attr="aria-label"></nav>
+  </div>
+  <button class="search" id="searchBtn" aria-label="Search" data-t-attr="aria-label">
+    <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+    <span data-t>Search formats, files or actions</span>
+    <span class="kbd">Ctrl K</span>
+  </button>
+  <div class="right">
+    <span class="pv-chip" id="pvChip" hidden></span>
+    <button class="iconbtn" id="sndBtn" aria-label="Sounds" title="Sounds" data-t-attr="title aria-label"></button>
+    <button class="iconbtn" id="gearBtn" aria-label="Settings" title="Settings (Ctrl ,)" data-t-attr="title aria-label">
+      <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+    <div class="winctl" aria-label="Window" data-t-attr="aria-label">
+      <button class="wc" data-win="min" aria-label="Minimize" title="Minimize" data-t-attr="title aria-label"><svg class="i" viewBox="0 0 24 24"><path d="M6 12.5h12"/></svg></button>
+      <button class="wc" data-win="max" aria-label="Maximize" title="Maximize" data-t-attr="title aria-label"><svg class="i" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.8"/></svg></button>
+      <button class="wc close" data-win="close" aria-label="Close" title="Close" data-t-attr="title aria-label"><svg class="i" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<!-- the left panel: what is in the list by kind, where results go, the three sections at its foot -->
+<aside class="side" id="side">
+  <div class="side-pane" id="sidePane">
+    <div class="sp-sec">
+      <h5><span data-t>In the list</span><button class="sp-add" id="sideAdd" aria-label="Add files" title="Add files (Ctrl O)" data-t-attr="title aria-label"></button></h5>
+      <div class="sp-list" id="kinds"></div>
+    </div>
+    <div class="sp-sec">
+      <h5 data-t>New files go</h5>
+      <div class="sp-list" id="outSide"></div>
+    </div>
+    <div class="sp-sec sp-low" id="sideLow"></div>
+  </div>
+  <nav class="dock" id="dock" aria-label="Sections" data-t-attr="aria-label"></nav>
+  <div class="side-grip" id="sideGrip" role="separator" aria-orientation="vertical" aria-label="Panel width" title="Drag to change the width · double-click to reset it" data-t-attr="title aria-label"></div>
+</aside>
+
+<main id="views">
+  <!-- Convert: the list of files and what they become -->
+  <section class="view is-on" data-view="convert" id="v-convert">
+    <div class="cv-empty sf" id="cvEmpty">
+      <div class="hero" data-asm>
+        <div class="hello">
+          <h1 data-t>Convert anything</h1>
+          <p class="sub" data-t>Pictures, PDF, sound, video, documents, tables, archives and subtitles. On this computer: nothing is uploaded.</p>
+        </div>
+        <div class="h-acts">
+          <button class="btn sec" data-act="addFolder" id="addFolderBtn"></button>
+          <button class="btn pri" data-act="addFiles" id="addFilesBtn"></button>
+        </div>
+      </div>
+      <button class="cv-drop" data-act="addFiles" id="cvDrop" data-asm></button>
+      <section class="cv-kinds-sec" data-asm>
+        <div class="hm-h"><h2 data-t>What it converts</h2><button class="lnk" data-act="formats" data-t>All formats</button></div>
+        <div class="cv-kinds" id="cvKinds"></div>
+      </section>
+    </div>
+    <div class="cv-work" id="cvWork" hidden>
+      <div class="pan cv-list" id="cvList" data-asm>
+        <div class="cl-bar">
+          <button class="check" id="clAll" role="checkbox" aria-checked="false" aria-label="Select every file" title="Select every file (Ctrl A)" data-t-attr="title aria-label"></button>
+          <div class="cl-t"><b id="clTitle"></b><span id="clSub"></span></div>
+          <button class="btn sec sm" data-act="addFiles" id="clAdd"></button>
+          <button class="iconbtn" data-act="listMenu" id="clMore" aria-label="More" title="More" data-t-attr="title aria-label"></button>
+        </div>
+        <div class="cl-rows sf" id="clRows" role="listbox" aria-multiselectable="true" aria-label="Files" data-t-attr="aria-label" tabindex="0"></div>
+        <div class="cl-foot" id="clFoot"></div>
+      </div>
+      <aside class="pan cv-to" id="cvTo" data-asm></aside>
+    </div>
+  </section>
+
+  <!-- Formats: everything it reads and what each one can become -->
+  <section class="view" data-view="formats" id="v-formats">
+    <div class="fm-page sf" id="fmPage"></div>
+  </section>
+
+  <!-- History: what was converted -->
+  <section class="view" data-view="history" id="v-history">
+    <div class="hs-page sf" id="hsPage"></div>
+  </section>
+</main>
+
+<!-- layers: the palette, menus, drag and drop, toasts -->
+<div class="overlay" id="palO">
+  <div class="scrim"></div>
+  <div class="pal" role="dialog" aria-modal="true" aria-label="Search" data-t-attr="aria-label">
+    <div class="in"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="palQ" role="combobox" aria-expanded="true" aria-controls="palRes" aria-autocomplete="list" aria-label="Search for a format, a file or an action" placeholder="Search for a format, a file or an action" data-t-attr="placeholder aria-label" spellcheck="false" autocomplete="off"><span class="kbd">Esc</span></div>
+    <div class="res" id="palRes" role="listbox" aria-label="Search" data-t-attr="aria-label"></div>
+    <div class="foot"><span data-t>↑ ↓ to move</span><span data-t>Enter to choose</span><span data-t>Esc to close</span></div>
+  </div>
+</div>
+<div class="ctx" id="ctx" role="menu" hidden></div>
+<div class="drop-o" id="dropO"><div class="ring"><div><div class="ring-ic" id="dropIc"></div><b data-t>Drop to add</b><span data-t>Files and whole folders</span></div></div></div>
+<div class="toasts" id="toasts"></div>
+<input type="file" id="picker" multiple hidden>
+
+<script src="js/i18n.js"></script>
+<script src="icons/map.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/core.js"></script>
+<script src="js/native.js"></script>
+<script src="js/stars.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/update.js"></script>
+<script src="js/pdfweb.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -34,6 +34,8 @@ pub struct Format {
     pub ffmpeg: bool,
     /// read by the interface rather than the engine (PDF pages are drawn by pdf.js in the webview)
     pub web: bool,
+    /// decoded by the system's own codec first (iPhone photos: Windows' WIC, macOS' sips), then converted as a JPEG
+    pub system: bool,
 }
 
 const IMG_OUT: &[&str] = &["png", "jpg", "webp", "gif", "bmp", "ico", "tiff", "tga", "qoi", "pdf"];
@@ -46,13 +48,16 @@ const SUB_OUT: &[&str] = &["srt", "vtt", "ass", "lrc", "sbv", "txt"];
 
 macro_rules! f {
     ($id:expr, $name:expr, $kind:ident, [$($e:expr),*], $to:expr) => {
-        Format { id: $id, name: $name, kind: Kind::$kind, ext: &[$($e),*], to: $to, ffmpeg: false, web: false }
+        Format { id: $id, name: $name, kind: Kind::$kind, ext: &[$($e),*], to: $to, ffmpeg: false, web: false, system: false }
     };
     ($id:expr, $name:expr, $kind:ident, [$($e:expr),*], $to:expr, ffmpeg) => {
-        Format { id: $id, name: $name, kind: Kind::$kind, ext: &[$($e),*], to: $to, ffmpeg: true, web: false }
+        Format { id: $id, name: $name, kind: Kind::$kind, ext: &[$($e),*], to: $to, ffmpeg: true, web: false, system: false }
     };
     ($id:expr, $name:expr, $kind:ident, [$($e:expr),*], $to:expr, web) => {
-        Format { id: $id, name: $name, kind: Kind::$kind, ext: &[$($e),*], to: $to, ffmpeg: false, web: true }
+        Format { id: $id, name: $name, kind: Kind::$kind, ext: &[$($e),*], to: $to, ffmpeg: false, web: true, system: false }
+    };
+    ($id:expr, $name:expr, $kind:ident, [$($e:expr),*], $to:expr, system) => {
+        Format { id: $id, name: $name, kind: Kind::$kind, ext: &[$($e),*], to: $to, ffmpeg: false, web: false, system: true }
     };
 }
 
@@ -69,6 +74,7 @@ pub static FORMATS: &[Format] = &[
     f!("qoi", "QOI", Image, ["qoi"], IMG_OUT),
     f!("pnm", "Netpbm", Image, ["pnm", "ppm", "pgm", "pbm", "pam"], IMG_OUT),
     f!("hdr", "Radiance HDR", Image, ["hdr"], IMG_OUT),
+    f!("heic", "HEIC (iPhone)", Image, ["heic", "heif", "hif"], IMG_OUT, system),
     f!("svg", "SVG", Image, ["svg"], &["png", "jpg", "webp", "ico", "bmp", "tiff", "pdf"]),
     // PDF: its pages as pictures or its text (drawn by pdf.js in the interface); several PDFs merged into one
     f!("pdf", "PDF", Pdf, ["pdf"], &["png", "jpg", "webp", "txt", "pdf"], web),
