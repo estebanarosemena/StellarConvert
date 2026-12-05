@@ -354,10 +354,10 @@ function statusHTML(f) {
   if (f.state === 'done') {
     const d = f.size && f.outBytes ? f.outBytes / f.size - 1 : null;
     const delta = f.combined && f.combined > 1 ? t('{n} files in one', { n: f.combined }) : d === null ? '' : Math.abs(d) < .005 ? t('same size') : d < 0 ? t('{p} smaller', { p: `${Math.round(-d * 100)}%` }) : t('{p} bigger', { p: `${Math.round(d * 100)}%` });
-    return `<span class="fl-st ok"${f.note ? ` title="${esc(noteText(f.note))}"` : ''}>${ic('check')}<small>${f.outBytes ? R.bytes(f.outBytes) : t('Done')}${delta ? ` · ${delta}` : ''}${f.note ? ` · ${esc(noteText(f.note))}` : ''}</small></span>`;
+    return `<span class="fl-st ok"${f.note ? ` title="${esc(noteText(f.note))}"` : ''}>${ic('check')}<small>${f.outBytes ? `${R.bytes(f.size)} → ${R.bytes(f.outBytes)}` : t('Done')}${delta ? ` · ${delta}` : ''}${f.note ? ` · ${esc(noteText(f.note))}` : ''}</small></span>`;
   }
   if (f.state === 'error') return `<span class="fl-st bad" title="${esc(errText(f.error))}">${ic('alert')}<small>${esc(errText(f.error))}</small></span>`;
-  if (f.state === 'cancelled') return `<span class="fl-st"><small>${t('Stopped')}</small></span>`;
+  if (f.state === 'cancelled') return `<span class="fl-st"><small>${R.bytes(f.size)} · ${t('Stopped')}</small></span>`;
   return '';
 }
 /* the engine's notes are in English: the ones it says often are translated here */
@@ -392,9 +392,8 @@ function rowHTML(f, i) {
   return `<div class="fl-row s-${f.state}${f.sel ? ' sel' : ''}" data-id="${f.id}" data-i="${i}" role="option" aria-selected="${f.sel}" tabindex="-1">
     <button class="check${f.sel ? ' on' : ''}" data-fa="sel" role="checkbox" aria-checked="${f.sel}" aria-label="${esc(t('Select {name}', { name: f.name }))}" tabindex="-1">${ic('check')}</button>
     <span class="fl-ic">${fileIc(f)}</span>
-    <span class="fl-t"><b title="${esc(f.path)}">${esc(f.name)}</b><small>${esc(f.from ? `${f.from} · ` : '')}${R.bytes(f.size)}${fm && fm.ffmpeg && f.dur ? ` · ${durText(f.dur)}` : ''}</small></span>
+    <span class="fl-t"><b title="${esc(f.path)}">${esc(f.name)}</b>${f.state === 'idle' ? `<small>${esc(f.from ? `${f.from} · ` : '')}${R.bytes(f.size)}${fm && fm.ffmpeg && f.dur ? ` · ${durText(f.dur)}` : ''}</small>` : statusHTML(f)}</span>
     <span class="fl-fmt"><span class="fl-from">${esc(chipName(f.format))}</span>${ic('arrow')}${tg}</span>
-    <span class="fl-stw">${statusHTML(f)}</span>
     <span class="fl-acts">${acts}<button class="fl-a" data-fa="remove" aria-label="${esc(t('Remove from the list'))}" title="${esc(t('Remove from the list'))}">${ic('x')}</button></span>
   </div>`;
 }
