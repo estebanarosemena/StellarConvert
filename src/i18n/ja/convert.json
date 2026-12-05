@@ -245,5 +245,8 @@
  "{n} subtitles ended before the start and were left out": "{n} 個の字幕が開始より前に終わっていたため、省きました",
  "{n} entries with unsafe paths were skipped": "パスが安全でない {n} 個の項目をスキップしました",
  "{n} links were not copied": "{n} 個のリンクはコピーしませんでした",
- "Already converted": "変換済み"
+ "Already converted": "変換済み",
+ "This file has no sound to convert.": "このファイルには変換できる音声がありません。",
+ "This file has no picture to convert.": "このファイルには変換できる映像がありません。",
+ "{x}× bigger": "{x} 倍に増加"
 }

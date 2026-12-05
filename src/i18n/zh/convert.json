@@ -245,5 +245,8 @@
  "{n} subtitles ended before the start and were left out": "有 {n} 条字幕在开头之前就已结束，已被省略",
  "{n} entries with unsafe paths were skipped": "跳过了 {n} 个路径不安全的条目",
  "{n} links were not copied": "{n} 个链接未被复制",
- "Already converted": "已转换"
+ "Already converted": "已转换",
+ "This file has no sound to convert.": "此文件没有可转换的声音。",
+ "This file has no picture to convert.": "此文件没有可转换的画面。",
+ "{x}× bigger": "增大 {x} 倍"
 }

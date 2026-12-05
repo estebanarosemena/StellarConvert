@@ -76,6 +76,8 @@ const errText = e => {
   const s = String((e && e.message) || e || ''); const [code, ...rest] = s.split(': ');
   if (/^no_codec/.test(s)) return t('Windows could read the photo but not its picture. Install “HEVC Video Extensions” from the Microsoft Store.');
   if (ERRS[code]) return ERRS[code]() + (rest.length && code !== 'exists' ? ` (${rest.join(': ')})` : '');
+  if (s === 'bad_input: there is no sound in this file') return t('This file has no sound to convert.');
+  if (s === 'bad_input: there is no picture in this file') return t('This file has no picture to convert.');
   if (code === 'bad_input') return t("It isn't a valid file, or it's damaged.") + (rest.length ? ` (${rest.join(': ')})` : '');
   if (code === 'read') return t("Couldn't read the file.") + (rest.length ? ` (${rest.join(': ')})` : '');
   if (code === 'write') return t("Couldn't write the new file.") + (rest.length ? ` (${rest.join(': ')})` : '');
@@ -168,7 +170,8 @@ function setTarget(to, list = scope()) {
     if (f.state === 'queued' || f.state === 'running') continue;
     f.target = to; n++;
     if (f.state === 'done' || f.state === 'error' || f.state === 'cancelled') { f.state = 'idle'; f.error = null; f.progress = 0; }
-    lastTarget[f.format] = to;
+    // packing is for this run: the next PNG still becomes what PNGs became
+    if (tgtsOf(f).includes(to)) lastTarget[f.format] = to;
   }
   R.save('sc.targets', lastTarget);
   if (n) { sound('tab_switch'); paintRows(); paintTo(); }
@@ -229,7 +232,8 @@ async function convert(list = null) {
       const k = PACK.includes(f.target) ? `pack:${f.target}` : 'pdf';
       if (!by.has(k)) by.set(k, []); by.get(k).push(f);
     }
-    for (const g of by.values()) { if (g.length > 1 && g.some(f => f.kind === 'image') && g.some(f => f.kind === 'pdf')) { g.forEach(f => groups.push([f])); } else groups.push(g); }
+    // pictures and PDFs together are not one PDF: each on its own (an archive takes anything)
+    for (const [k, g] of by) { if (k === 'pdf' && g.some(f => f.kind === 'image') && g.some(f => f.kind === 'pdf')) g.forEach(f => groups.push([f])); else groups.push(g); }
   } else pool.forEach(f => groups.push([f]));
   const specs = [], webs = [];
   for (const g of groups) {
@@ -349,11 +353,18 @@ function paintAll(o = {}) {
 }
 const fileIc = f => f.thumb ? `<img class="fl-th" src="${f.thumb}" alt="" draggable="false">` : fic(R.fileIcon(f.name), 'fl-fi');
 const pct = n => `${Math.round(n * 100)}%`;
+/* how the new file's size compares: "68% smaller", "6% bigger", from twice the size "3.2× bigger" */
+function sizeDelta(before, after) {
+  if (!before || !after) return '';
+  const d = after / before - 1;
+  if (Math.abs(d) < .005) return t('same size');
+  if (d < 0) return t('{p} smaller', { p: `${Math.round(-d * 100)}%` });
+  return d >= 1 ? t('{x}× bigger', { x: R.num(d + 1, d + 1 < 10 ? 1 : 0) }) : t('{p} bigger', { p: `${Math.round(d * 100)}%` });
+}
 function statusHTML(f) {
   if (f.state === 'running' || f.state === 'queued') return `<span class="fl-st run"><span class="bar acc"><span style="--v:${f.progress}"></span></span><small>${f.state === 'queued' ? t('Waiting') : pct(f.progress)}</small></span>`;
   if (f.state === 'done') {
-    const d = f.size && f.outBytes ? f.outBytes / f.size - 1 : null;
-    const delta = f.combined && f.combined > 1 ? t('{n} files in one', { n: f.combined }) : d === null ? '' : Math.abs(d) < .005 ? t('same size') : d < 0 ? t('{p} smaller', { p: `${Math.round(-d * 100)}%` }) : t('{p} bigger', { p: `${Math.round(d * 100)}%` });
+    const delta = f.combined && f.combined > 1 ? t('{n} files in one', { n: f.combined }) : sizeDelta(f.size, f.outBytes);
     return `<span class="fl-st ok"${f.note ? ` title="${esc(noteText(f.note))}"` : ''}>${ic('check')}<small>${f.combined > 1 ? esc(baseName(f.output || '')) : f.outBytes ? `${R.bytes(f.size)} → ${R.bytes(f.outBytes)}` : t('Done')}${delta ? ` · ${delta}` : ''}${f.note ? ` · ${esc(noteText(f.note))}` : ''}</small></span>`;
   }
   if (f.state === 'error') return `<span class="fl-st bad" title="${esc(errText(f.error))}">${ic('alert')}<small>${esc(errText(f.error))}</small></span>`;
@@ -712,7 +723,7 @@ async function paintHistory(animate) {
     ${h.length ? [...byDay.entries()].map(([d, list]) => `<section class="hs-day" data-asm><h5>${esc(dayName(d))}</h5><div class="hs-rows">${list.map(([x, i]) => `<div class="hs-row" data-h="${i}">
         <span class="fl-ic">${fic(R.fileIcon(x.name || ''))}</span>
         <span class="fl-t"><b>${esc(x.name)}</b><small>${esc(x.from.length > 1 ? t('{n} files', { n: x.from.length }) : x.from[0])} · ${chipName(x.fromFmt)} → ${chipName(x.to)}</small></span>
-        <span class="hs-sz">${R.bytes(x.after)}${x.before && x.after && x.from.length === 1 ? `<small class="${x.after > x.before ? 'up' : ''}">${x.after < x.before ? t('{p} smaller', { p: `${Math.round((1 - x.after / x.before) * 100)}%` }) : x.after > x.before ? t('{p} bigger', { p: `${Math.round((x.after / x.before - 1) * 100)}%` }) : ''}</small>` : ''}</span>
+        <span class="hs-sz">${R.bytes(x.after)}${x.before && x.after && x.from.length === 1 ? `<small class="${x.after > x.before ? 'up' : ''}">${esc(sizeDelta(x.before, x.after))}</small>` : ''}</span>
         <span class="hs-at">${new Date(x.at).toLocaleTimeString(R.i18n.locale, { hour: '2-digit', minute: '2-digit' })}</span>
         <span class="fl-acts"><button class="fl-a" data-ha="open" aria-label="${esc(t('Open'))}" title="${esc(t('Open'))}">${ic('open')}</button><button class="fl-a" data-ha="reveal" aria-label="${esc(t('Show in folder'))}" title="${esc(t('Show in folder'))}">${ic('folder')}</button></span>
       </div>`).join('')}</div></section>`).join('')

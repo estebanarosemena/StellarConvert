@@ -245,5 +245,8 @@
  "{n} subtitles ended before the start and were left out": "Пропущено субтитров, которые заканчивались раньше начала: {n}",
  "{n} entries with unsafe paths were skipped": "Пропущено элементов с небезопасными путями: {n}",
  "{n} links were not copied": "Не скопировано ссылок: {n}",
- "Already converted": "Уже сконвертировано"
+ "Already converted": "Уже сконвертировано",
+ "This file has no sound to convert.": "В этом файле нет звука для конвертации.",
+ "This file has no picture to convert.": "В этом файле нет изображения для конвертации.",
+ "{x}× bigger": "больше в {x} раза"
 }

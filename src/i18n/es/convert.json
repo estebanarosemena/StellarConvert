@@ -245,5 +245,8 @@
  "{n} subtitles ended before the start and were left out": "{n} subtítulos terminaban antes del inicio y se omitieron",
  "{n} entries with unsafe paths were skipped": "Se omitieron {n} entradas con rutas no seguras",
  "{n} links were not copied": "No se copiaron {n} enlaces",
- "Already converted": "Ya convertidos"
+ "Already converted": "Ya convertidos",
+ "This file has no sound to convert.": "Este archivo no tiene sonido que convertir.",
+ "This file has no picture to convert.": "Este archivo no tiene imagen que convertir.",
+ "{x}× bigger": "{x}× más grande"
 }
