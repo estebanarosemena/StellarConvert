@@ -1,5 +1,5 @@
-//! The interface's sounds, played by StellarVisor itself (not by the webview), so Windows' volume mixer lists them
-//! under StellarVisor instead of "Microsoft Edge WebView2".
+//! The interface's sounds, played by StellarConvert itself (not by the webview), so Windows' volume mixer lists them
+//! under StellarConvert instead of "Microsoft Edge WebView2".
 //!
 //! One thread owns the audio output (rodio's stream is not Send) and plays what the commands send it. Each sound is an
 //! .ogg among the interface's own files (src/sounds, embedded in the program): decoded once, then played from memory,

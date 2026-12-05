@@ -1,0 +1,63 @@
+[package]
+name = "stellarconvert"
+version = "1.0.0"
+description = "StellarConvert: a very light converter for your files"
+authors = ["Esteban Arosemena"]
+license = "GPL-3.0-or-later"
+repository = "https://github.com/estebanarosemena/StellarConvert"
+edition = "2021"
+rust-version = "1.85"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-single-instance = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# the conversions themselves (engine/): pictures, documents, data, archives, subtitles, and FFmpeg's arguments
+engine = { package = "stellar-engine", path = "engine" }
+# the small pictures of the files in the list (main.rs thumb): the same image crate the engine uses
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "bmp", "ico", "tiff", "tga", "pnm", "qoi", "webp", "hdr"] }
+# the interface's sounds, played by the app itself (src/sound.rs): Ogg Vorbis only
+rodio = { version = "0.20", default-features = false, features = ["vorbis"] }
+# its own updates (src/update.rs) and FFmpeg's download (src/ffmpeg.rs): GitHub over HTTPS (rustls with Mozilla's root
+# certificates, the same on every system), the download's SHA-256 and its Ed25519 signature (pure Rust)
+ureq = { version = "2.12", default-features = false, features = ["tls"] }
+sha2 = "0.10"
+ed25519-compact = { version = "2", default-features = false }
+# FFmpeg arrives as a .zip (src/ffmpeg.rs)
+zip = { version = "9", default-features = false, features = ["deflate"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_Storage_FileSystem"] }
+# iPhone photos (src/photo.rs): Windows' own HEIF decoder through WIC (the windows crate Tauri's WebView2 bindings already
+# build on), with the COM and imaging parts turned on
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Graphics_Imaging", "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_System_Variant"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+# small and fast: one codegen unit, link-time optimisation, no unwinding tables, symbols stripped; the heavy loops
+# (pictures) at full speed
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true
+
+[profile.release.package.image]
+opt-level = 3
+[profile.release.package.stellar-engine]
+opt-level = 3
+[profile.release.package.zune-jpeg]
+opt-level = 3
+[profile.release.package.png]
+opt-level = 3
+
+[dev-dependencies]
+tempfile = "3"
