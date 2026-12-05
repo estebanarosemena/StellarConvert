@@ -12,6 +12,7 @@ const S = R.settings;
 const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
 /* ---------- the catalog: every format, by id; the kinds, in the order they are shown ---------- */
+(R.CATALOG || []).forEach(f => { f.name = t(f.name); });
 const CAT = new Map((R.CATALOG || []).map(f => [f.id, f]));
 const KINDS = [
   ['image', t('Pictures'), 'img'], ['pdf', 'PDF', 'pdf'], ['audio', t('Sound'), 'music'], ['video', t('Video'), 'video'],
@@ -353,15 +354,35 @@ function statusHTML(f) {
   if (f.state === 'done') {
     const d = f.size && f.outBytes ? f.outBytes / f.size - 1 : null;
     const delta = f.combined && f.combined > 1 ? t('{n} files in one', { n: f.combined }) : d === null ? '' : Math.abs(d) < .005 ? t('same size') : d < 0 ? t('{p} smaller', { p: `${Math.round(-d * 100)}%` }) : t('{p} bigger', { p: `${Math.round(d * 100)}%` });
-    return `<span class="fl-st ok">${ic('check')}<small>${f.outBytes ? R.bytes(f.outBytes) : t('Done')}${delta ? ` · ${delta}` : ''}${f.note ? ` · ${esc(noteText(f.note))}` : ''}</small></span>`;
+    return `<span class="fl-st ok"${f.note ? ` title="${esc(noteText(f.note))}"` : ''}>${ic('check')}<small>${f.outBytes ? R.bytes(f.outBytes) : t('Done')}${delta ? ` · ${delta}` : ''}${f.note ? ` · ${esc(noteText(f.note))}` : ''}</small></span>`;
   }
   if (f.state === 'error') return `<span class="fl-st bad" title="${esc(errText(f.error))}">${ic('alert')}<small>${esc(errText(f.error))}</small></span>`;
   if (f.state === 'cancelled') return `<span class="fl-st"><small>${t('Stopped')}</small></span>`;
   return '';
 }
 /* the engine's notes are in English: the ones it says often are translated here */
-const NOTES = { 'Only the first frame was kept': () => t('Only the first frame was kept'), 'No text in this PDF: its pages are pictures': () => t('No text in this PDF: its pages are pictures') };
-const noteText = n => { if (NOTES[n]) return NOTES[n](); const m = /^(\d+) pages$/.exec(n); return m ? t('{n} pages', { n: m[1] }) : n; };
+/* the engine's notes are fixed English sentences, one per line: each is said in the interface's language */
+const NOTES = {
+  'Only the first frame was kept': () => t('Only the first frame was kept'),
+  'No text in this PDF: its pages are pictures': () => t('No text in this PDF: its pages are pictures'),
+  'TOML needs a table at the top: the data was put under “items”': () => t('TOML needs a table at the top: the data was put under “items”'),
+  'The document was rewritten with simple formatting': () => t('The document was rewritten with simple formatting'),
+  'Pictures in the document were left out': () => t('Pictures in the document were left out'),
+};
+const NOTE_RE = [
+  [/^(\d+) pages$/, m => t('{n} pages', { n: m[1] })],
+  [/^(\d+) sheets: only “(.+)” was converted$/, m => t('{n} sheets: only “{name}” was converted', { n: m[1], name: m[2] })],
+  [/^Only the list “(.+)” was converted$/, m => t('Only the list “{name}” was converted', { name: m[1] })],
+  [/^(\d+) cells held more than (\d+) characters, Excel's limit: they were cut$/, m => t('{n} cells held more than {max} characters, Excel’s limit: they were cut', { n: m[1], max: m[2] })],
+  [/^(\d+) YAML documents became one list$/, m => t('{n} YAML documents became one list', { n: m[1] })],
+  [/^(\d+) empty values \(null\) were left out: TOML can't hold them$/, m => t('{n} empty values were left out: TOML can’t hold them', { n: m[1] })],
+  [/^1 subtitle ended before the start and was left out$/, () => t('One subtitle ended before the start and was left out')],
+  [/^(\d+) subtitles ended before the start and were left out$/, m => t('{n} subtitles ended before the start and were left out', { n: m[1] })],
+  [/^(\d+) entries with unsafe paths were skipped$/, m => t('{n} entries with unsafe paths were skipped', { n: m[1] })],
+  [/^(\d+) links were not copied$/, m => t('{n} links were not copied', { n: m[1] })],
+];
+const noteOne = n => { if (NOTES[n]) return NOTES[n](); for (const [re, f] of NOTE_RE) { const m = re.exec(n); if (m) return f(m); } return n; };
+const noteText = n => String(n).split('\n').filter(Boolean).map(noteOne).join(' · ');
 function rowHTML(f, i) {
   const fm = CAT.get(f.format);
   const tg = f.target ? `<button class="fl-tg" data-tg="${f.id}" aria-label="${esc(t('Convert to {f}', { f: chipName(f.target) }))}" aria-haspopup="menu">${chipName(f.target)}${ic('chev')}</button>` : '';

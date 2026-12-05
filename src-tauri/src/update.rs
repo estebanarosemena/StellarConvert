@@ -147,6 +147,8 @@ fn sha256_reader(mut r: impl Read) -> std::io::Result<String> {
 }
 
 // ---------------------------------------------------------------- what kind of copy this is
+/* Portable and Machine are only told apart on Windows */
+#[cfg_attr(not(windows), allow(dead_code))]
 #[derive(Clone, Copy, PartialEq)]
 enum Kind {
     /// a development build: updated from the source code
@@ -333,6 +335,7 @@ fn get_small(url: &str, limit: u64) -> Result<Vec<u8>, String> {
 }
 
 struct Info {
+    #[cfg_attr(not(windows), allow(dead_code))]
     ver: String,
     name: String,
     url: String,
