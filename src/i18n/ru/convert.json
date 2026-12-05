@@ -232,5 +232,18 @@
  "Conversions are still running": "Конвертация ещё идёт",
  "Closing stops them; nothing half-made is left behind.": "Закрытие остановит их, а недоделанных файлов не останется.",
  "Close anyway": "Всё равно закрыть",
- "History cleared": "История очищена"
+ "History cleared": "История очищена",
+ "TOML needs a table at the top: the data was put under “items”": "TOML требует таблицу на верхнем уровне: данные помещены в «items»",
+ "The document was rewritten with simple formatting": "Документ пересоздан с простым форматированием",
+ "Pictures in the document were left out": "Изображения из документа не перенесены",
+ "{n} sheets: only “{name}” was converted": "Листов: {n} — сконвертирован только «{name}»",
+ "Only the list “{name}” was converted": "Сконвертирован только список «{name}»",
+ "{n} cells held more than {max} characters, Excel’s limit: they were cut": "Ячеек длиннее {max} символов (предел Excel): {n} — они обрезаны",
+ "{n} YAML documents became one list": "Документов YAML: {n} — они объединены в один список",
+ "{n} empty values were left out: TOML can’t hold them": "Пропущено пустых значений: {n} — в TOML их нельзя хранить",
+ "One subtitle ended before the start and was left out": "Один субтитр заканчивался раньше начала и был пропущен",
+ "{n} subtitles ended before the start and were left out": "Пропущено субтитров, которые заканчивались раньше начала: {n}",
+ "{n} entries with unsafe paths were skipped": "Пропущено элементов с небезопасными путями: {n}",
+ "{n} links were not copied": "Не скопировано ссылок: {n}",
+ "Already converted": "Уже сконвертировано"
 }

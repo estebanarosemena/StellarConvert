@@ -55,30 +55,28 @@ Short labels stay short (buttons, tabs, chips must fit). Sentence case as in Eng
 
 | English | es | pt | it | fr | zh | ja | ru |
 |---|---|---|---|---|---|---|---|
-| Home | Inicio | Início | Home | Accueil | 主页 | ホーム | Главная |
-| Viewers (the section and the catalog) | Visores | Visualizadores | Visualizzatori | Visionneuses | 查看器 | ビューアー | Просмотрщики |
-| a viewer | un visor | um visualizador | un visualizzatore | une visionneuse | 查看器 | ビューアー | просмотрщик |
-| Viewer store | Tienda de visores | Loja de visualizadores | Negozio di visualizzatori | Boutique de visionneuses | 查看器商店 | ビューアー ストア | Магазин просмотрщиков |
-| Installed (the viewers) | Instalados | Instalados | Installati | Installées | 已安装 | インストール済み | Установленные |
-| Official / Community | Oficiales / Comunidad | Oficiais / Comunidade | Ufficiali / Community | Officielles / Communauté | 官方 / 社区 | 公式 / コミュニティ | Официальные / Сообщество |
-| Document | Documento | Documento | Documento | Document | 文档 | ドキュメント | Документ |
-| Open (what is open) | Abiertos | Abertos | Aperti | Ouverts | 已打开 | 開いているファイル | Открытые |
-| Pinned | Fijados | Fixados | Fissati | Épinglés | 已固定 | ピン留め | Закреплённые |
-| Places | Lugares | Locais | Luoghi | Emplacements | 位置 | 場所 | Места |
-| Drives | Discos | Unidades | Unità | Disques | 驱动器 | ドライブ | Диски |
-| Read / Edit | Leer / Editar | Ler / Editar | Leggi / Modifica | Lire / Modifier | 阅读 / 编辑 | 閲覧 / 編集 | Чтение / Правка |
-| sheet (the page a document is on) | hoja | folha | foglio | feuille | 页面 | シート | лист |
-| Focus mode | Modo enfoque | Modo foco | Modalità focus | Mode concentration | 专注模式 | 集中モード | Режим фокуса |
+| Convert | Convertir | Converter | Converti | Convertir | 转换 | 変換 | Конвертировать |
+| Formats | Formatos | Formatos | Formati | Formats | 格式 | 形式 | Форматы |
+| History | Historial | Histórico | Cronologia | Historique | 历史记录 | 履歴 | История |
+| Pictures | Imágenes | Imagens | Immagini | Images | 图片 | ピクチャ | Изображения |
+| Sound | Sonido | Som | Suono | Son | 声音 | サウンド | Звук |
+| Video | Vídeo | Vídeo | Video | Vidéo | 视频 | 動画 | Видео |
+| Documents | Documentos | Documentos | Documenti | Documents | 文档 | ドキュメント | Документы |
+| Tables and data | Tablas y datos | Tabelas e dados | Tabelle e dati | Tableaux et données | 表格和数据 | 表とデータ | Таблицы и данные |
+| Archives | Comprimidos | Arquivos compactados | Archivi compressi | Archives | 压缩包 | アーカイブ | Архивы |
+| Subtitles | Subtítulos | Legendas | Sottotitoli | Sous-titres | 字幕 | 字幕 | Субтитры |
+| Pack into an archive | Comprimir en un archivo | Compactar em um arquivo | Comprimi in un archivio | Compresser dans une archive | 打包为压缩包 | アーカイブにまとめる | Упаковать в архив |
+| New files go | Los archivos nuevos van | Os novos arquivos vão | I nuovi file vanno | Les nouveaux fichiers vont | 新文件保存到 | 新しいファイルの保存先 | Новые файлы сохраняются |
+| Next to the originals | Junto a los originales | Ao lado dos originais | Accanto agli originali | À côté des originaux | 原文件旁边 | 元のファイルと同じ場所 | Рядом с оригиналами |
+| In a folder | En una carpeta | Em uma pasta | In una cartella | Dans un dossier | 指定文件夹 | 指定したフォルダー | В папке |
+| Convert to | Convertir a | Converter para | Converti in | Convertir en | 转换为 | 変換先 | Конвертировать в |
 | Settings | Ajustes | Configurações | Impostazioni | Paramètres | 设置 | 設定 | Параметры |
-| Saved / Unsaved changes | Guardado / Cambios sin guardar | Salvo / Alterações não salvas | Salvato / Modifiche non salvate | Enregistré / Modifications non enregistrées | 已保存 / 未保存的更改 | 保存済み / 未保存の変更 | Сохранено / Несохранённые изменения |
 | Deep space / Star chart | Espacio profundo / Carta estelar | Espaço profundo / Carta celeste | Spazio profondo / Carta celeste | Espace profond / Carte du ciel | 深空 / 星图 | 深宇宙 / 星図 | Глубокий космос / Звёздная карта |
 | Dusk / Dawn | Crepúsculo / Alba | Crepúsculo / Alvorada | Crepuscolo / Alba | Crépuscule / Aube | 黄昏 / 黎明 | 夕暮れ / 夜明け | Сумерки / Рассвет |
 | Eclipse / Zenith | Eclipse / Cénit | Eclipse / Zênite | Eclissi / Zenit | Éclipse / Zénith | 日食 / 天顶 | 日食 / 天頂 | Затмение / Зенит |
 
-Words StellarHub uses in another sense (its dictionaries are the starting point for a new key): "Up" is going up one
-folder here (not upload), "Desktop" the folder (not a desktop computer), "Free" the price (not free space), "To" an
-e-mail's recipient, "Read" the reading mode, "Link" a link in a document (not a network link), "Fixed" a fixed-width
-font. `tools/check.mjs` fails when a language misses a key or changes its {placeholders} or tags.
+Words to watch: "Convert" is the verb (the section and the button); "Sound" is the kind of file (audio); "Pack into
+an archive" is compressing files into a ZIP, 7z or TAR; "Combined" and "Archive" become file names. `tools/check.mjs` fails when a language misses a key or changes its {placeholders} or tags.
 
 ## Checking
 

@@ -232,5 +232,18 @@
  "Conversions are still running": "Des conversions sont encore en cours",
  "Closing stops them; nothing half-made is left behind.": "Fermer les arrête ; rien d'inachevé ne reste derrière.",
  "Close anyway": "Fermer quand même",
- "History cleared": "Historique effacé"
+ "History cleared": "Historique effacé",
+ "TOML needs a table at the top: the data was put under “items”": "TOML exige une table au premier niveau : les données ont été placées sous « items »",
+ "The document was rewritten with simple formatting": "Le document a été réécrit avec une mise en forme simple",
+ "Pictures in the document were left out": "Les images du document ont été laissées de côté",
+ "{n} sheets: only “{name}” was converted": "{n} feuilles : seule « {name} » a été convertie",
+ "Only the list “{name}” was converted": "Seule la liste « {name} » a été convertie",
+ "{n} cells held more than {max} characters, Excel’s limit: they were cut": "{n} cellules dépassaient {max} caractères, la limite d'Excel : elles ont été tronquées",
+ "{n} YAML documents became one list": "{n} documents YAML sont devenus une seule liste",
+ "{n} empty values were left out: TOML can’t hold them": "{n} valeurs vides ont été laissées de côté : TOML ne peut pas les contenir",
+ "One subtitle ended before the start and was left out": "Un sous-titre se terminait avant le début et a été laissé de côté",
+ "{n} subtitles ended before the start and were left out": "{n} sous-titres se terminaient avant le début et ont été laissés de côté",
+ "{n} entries with unsafe paths were skipped": "{n} éléments aux chemins non sûrs ont été ignorés",
+ "{n} links were not copied": "{n} liens n'ont pas été copiés",
+ "Already converted": "Tout est déjà converti"
 }

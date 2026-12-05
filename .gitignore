@@ -22,3 +22,6 @@ build/installer-assets/
 dist/
 
 .claude/worktrees/
+
+# Python
+__pycache__/
