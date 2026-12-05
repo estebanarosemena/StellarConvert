@@ -293,7 +293,7 @@ function onJob(e) {
   const r = runStats || { total: 0, done: 0, failed: 0, before: 0, after: 0, at: Date.now() };
   if (e.state === 'done') {
     const before = list.reduce((s, f) => s + (f.size || 0), 0);
-    list.forEach((f, i) => { f.state = 'done'; f.progress = 1; f.output = e.output; f.outFolder = e.folder || null; f.outBytes = i === 0 ? e.bytes : 0; f.note = e.note || null; f.combined = list.length > 1 ? list.length : 0; });
+    list.forEach(f => { f.state = 'done'; f.progress = 1; f.output = e.output; f.outFolder = e.folder || null; f.outBytes = e.bytes || 0; f.note = e.note || null; f.combined = list.length > 1 ? list.length : 0; });
     r.done++; r.before += before; r.after += e.bytes || 0;
     remember({ name: baseName(e.folder || e.output || ''), output: e.output, folder: e.folder || null, from: list.map(f => f.name), fromFmt: list[0].format, to: job.to, before, after: e.bytes || 0, at: Date.now(), secs: e.secs || 0 });
     if (S.afterDone === 'reveal' && list.length && !busy()) N.reveal(e.folder || e.output).catch(() => {});
@@ -354,7 +354,7 @@ function statusHTML(f) {
   if (f.state === 'done') {
     const d = f.size && f.outBytes ? f.outBytes / f.size - 1 : null;
     const delta = f.combined && f.combined > 1 ? t('{n} files in one', { n: f.combined }) : d === null ? '' : Math.abs(d) < .005 ? t('same size') : d < 0 ? t('{p} smaller', { p: `${Math.round(-d * 100)}%` }) : t('{p} bigger', { p: `${Math.round(d * 100)}%` });
-    return `<span class="fl-st ok"${f.note ? ` title="${esc(noteText(f.note))}"` : ''}>${ic('check')}<small>${f.outBytes ? `${R.bytes(f.size)} → ${R.bytes(f.outBytes)}` : t('Done')}${delta ? ` · ${delta}` : ''}${f.note ? ` · ${esc(noteText(f.note))}` : ''}</small></span>`;
+    return `<span class="fl-st ok"${f.note ? ` title="${esc(noteText(f.note))}"` : ''}>${ic('check')}<small>${f.combined > 1 ? esc(baseName(f.output || '')) : f.outBytes ? `${R.bytes(f.size)} → ${R.bytes(f.outBytes)}` : t('Done')}${delta ? ` · ${delta}` : ''}${f.note ? ` · ${esc(noteText(f.note))}` : ''}</small></span>`;
   }
   if (f.state === 'error') return `<span class="fl-st bad" title="${esc(errText(f.error))}">${ic('alert')}<small>${esc(errText(f.error))}</small></span>`;
   if (f.state === 'cancelled') return `<span class="fl-st"><small>${R.bytes(f.size)} · ${t('Stopped')}</small></span>`;
@@ -389,7 +389,7 @@ function rowHTML(f, i) {
   const acts = f.state === 'done'
     ? `<button class="fl-a" data-fa="open" aria-label="${esc(t('Open'))}" title="${esc(t('Open'))}">${ic('open')}</button><button class="fl-a" data-fa="reveal" aria-label="${esc(t('Show in folder'))}" title="${esc(t('Show in folder'))}">${ic('folder')}</button>`
     : f.state === 'running' || f.state === 'queued' ? `<button class="fl-a" data-fa="stop" aria-label="${esc(t('Stop'))}" title="${esc(t('Stop'))}">${ic('stop')}</button>` : '';
-  return `<div class="fl-row s-${f.state}${f.sel ? ' sel' : ''}" data-id="${f.id}" data-i="${i}" role="option" aria-selected="${f.sel}" tabindex="-1">
+  return `<div class="fl-row s-${f.state}${f.sel ? ' sel' : ''}" data-id="${f.id}" data-i="${i}" id="row-${f.id}" role="option" aria-selected="${f.sel}">
     <button class="check${f.sel ? ' on' : ''}" data-fa="sel" role="checkbox" aria-checked="${f.sel}" aria-label="${esc(t('Select {name}', { name: f.name }))}" tabindex="-1">${ic('check')}</button>
     <span class="fl-ic">${fileIc(f)}</span>
     <span class="fl-t"><b title="${esc(f.path)}">${esc(f.name)}</b>${f.state === 'idle' ? `<small>${esc(f.from ? `${f.from} · ` : '')}${R.bytes(f.size)}${fm && fm.ffmpeg && f.dur ? ` · ${durText(f.dur)}` : ''}</small>` : statusHTML(f)}</span>
@@ -403,6 +403,7 @@ function paintRows() {
   const st = rows.scrollTop;
   rows.innerHTML = order.map((id, i) => rowHTML(files.get(id), i)).join('');
   rows.scrollTop = st;
+  const at = order[anchor.i]; if (at) { rows.setAttribute('aria-activedescendant', `row-${at}`); const el = $(`#row-${at}`, rows); if (el) el.classList.add('kb'); } else rows.removeAttribute('aria-activedescendant');
   paintHead();
 }
 function paintRow(list) {
@@ -484,7 +485,7 @@ function paintTo() {
       ${canCombine ? `<div class="ct-o"><h5>${t('Result')}</h5>${segHTML('combine', [['false', pdfMerge ? t('Leave them apart') : t('One for each file')], ['true', PACK.includes(one) ? t('All in one archive') : t('All in one PDF')]], OPTS.combine)}</div>` : ''}
       ${optionsHTML(list, one, kinds)}
       <div class="ct-o"><h5>${t('New files go')}</h5>${segHTML('outWhere', [['beside', t('Next to the originals')], ['folder', t('In a folder')]], S.outWhere)}
-        ${S.outWhere === 'folder' ? `<button class="ct-folder" data-act="outFolder">${ic('folder')}<span>${S.outFolder ? esc(folderName(S.outFolder)) : t('Choose a folder')}</span>${S.outFolder ? `<small>${esc(S.outFolder)}</small>` : ''}</button>` : ''}</div>
+        ${S.outWhere === 'folder' ? `<button class="ct-folder" data-act="outFolder">${ic('folder')}<span>${S.outFolder ? esc(folderName(S.outFolder)) : t('Choose a folder')}</span>${S.outFolder ? `<small>&lrm;${esc(S.outFolder)}&lrm;</small>` : ''}</button>` : ''}</div>
       ${needFf ? `<div class="ct-warn">${ic('alert')}<span><b>${t('Sound and video need FFmpeg')}</b><small>${ff.can_download ? t('A free program that StellarConvert can download for you (about 90 MB, once).') : t('Install it with your system’s package manager, then look for it again.')}</small></span><button class="btn sec sm" data-act="ffGet">${ff.can_download ? t('Download') : t('How')}</button></div>` : ''}
     </div>
     <div class="ct-go">${running ? `<button class="btn sec lg ct-stop" data-act="stopAll" title="${esc(t('Stop all'))}" aria-label="${esc(t('Stop all'))}">${ic('stop')}</button>` : ''}<button class="btn pri lg" data-act="convert"${ready.length ? '' : ' aria-disabled="true"'}>${ic('convert')}${!ready.length ? (list.every(f => f.state === 'done') ? t('Already converted') : t('Nothing to convert')) : outs === 1 ? (one ? t('Convert to {f}', { f: chipName(one) }) : t('Convert')) : t('Convert {n} files', { n: R.num(outs) })}<span class="kbd">Ctrl Enter</span></button></div>`;
@@ -546,6 +547,7 @@ $('#sideAdd').addEventListener('click', pickFiles);
 function toggleSel(f, on = !f.sel) { f.sel = on; }
 rows.addEventListener('click', e => {
   const row = e.target.closest('.fl-row'); if (!row) return;
+  if (!e.target.closest('button')) rows.focus({ preventScroll: true });
   const f = files.get(row.dataset.id); if (!f) return;
   const a = e.target.closest('[data-fa]'), tg = e.target.closest('[data-tg]');
   if (tg) { targetMenu(tg, [f]); return; }
@@ -555,7 +557,7 @@ rows.addEventListener('click', e => {
     if (k === 'stop') { cancelFiles([f]); return; }
     if (k === 'open') { N.open(f.output).catch(err => toast(t("Couldn't open it"), { sub: errText(err), sound: 'error' })); return; }
     if (k === 'reveal') { N.reveal(f.outFolder || f.output).catch(err => toast(t("Couldn't show it"), { sub: errText(err), sound: 'error' })); return; }
-    if (k === 'sel') { toggleSel(f); anchor.i = +row.dataset.i; paintRows(); paintTo(); return; }
+    if (k === 'sel') { rows.focus({ preventScroll: true }); toggleSel(f); anchor.i = +row.dataset.i; paintRows(); paintTo(); return; }
   }
   /* a click picks one row; Ctrl adds or removes it; Shift takes the range from the last one clicked */
   const i = +row.dataset.i;
@@ -582,11 +584,11 @@ rows.addEventListener('contextmenu', e => {
 $('#clAll').addEventListener('click', () => { const all = sel().length !== order.length; order.forEach(id => { files.get(id).sel = all; }); paintRows(); paintTo(); });
 function targetMenu(btn, list) {
   const targets = commonTargets(list), r = btn.getBoundingClientRect();
-  const acts = targets.filter(x => !PACK.includes(x)).map(x => [null, `${chipName(x)} · ${fmtName(x)}`, () => setTarget(x, list)]);
-  acts.push('sep', ...PACK.map(x => [null, `${chipName(x)} · ${fmtName(x)}`, () => setTarget(x, list), t('Pack into an archive')]));
-  showMenu(r.left, r.bottom + 4, acts, btn);
-  const on = list.length === 1 ? targets.indexOf(list[0].target) : -1;
-  if (on >= 0) { const its = $$('.cx-i', ctx); its.forEach(b => { if (b.textContent.startsWith(`${chipName(list[0].target)} ·`)) b.classList.add('acc'); }); }
+  const cur = list.length === 1 || new Set(list.map(f => f.target)).size === 1 ? list[0].target : null;
+  /* "JPG · JPEG", but "MP3" alone where the name is the same */
+  const label = x => (norm(fmtName(x)) === norm(chipName(x)) ? chipName(x) : `${chipName(x)} · ${fmtName(x)}`);
+  const item = (x, sub) => [x === cur ? 'check' : null, label(x), () => setTarget(x, list), sub, x === cur ? 'acc' : ''];
+  showMenu(r.left, r.bottom + 4, [...targets.filter(x => !PACK.includes(x)).map(x => item(x)), 'sep', ...PACK.map(x => item(x, t('Pack into an archive')))], btn);
 }
 rows.addEventListener('keydown', e => {
   if (!order.length) return;

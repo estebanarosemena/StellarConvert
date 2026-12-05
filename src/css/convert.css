@@ -319,3 +319,6 @@ html[data-int=min] .drop-o.on .ring-ic{animation:none}
   .fm-q{width:220px}
   .pg-h{flex-wrap:wrap}
 }
+
+/* the keyboard's row in the list, while the list has the keyboard */
+.cl-rows:focus-visible .fl-row.kb{box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--accent2) 45%,transparent)}
